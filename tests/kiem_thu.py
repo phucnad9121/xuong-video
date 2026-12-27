@@ -11,6 +11,8 @@ async def chay():
         b = await p.chromium.launch(channel="chrome")
         t = await b.new_page(viewport={"width": 1280, "height": 860})
         loi = []
+        ngoai = []
+        t.on("request", lambda r: ngoai.append(r.url) if r.url.startswith("http") and not r.url.startswith(URL) else None)
         t.on("pageerror", lambda e: loi.append(str(e)))
         await t.goto(URL)
         await t.wait_for_function("document.getElementById('vstate').textContent.startsWith('Đã có giọng')", timeout=15000)
@@ -38,6 +40,8 @@ async def chay():
 
         await t.set_viewport_size({"width": 390, "height": 844})
         dung(await t.evaluate("document.documentElement.scrollWidth") <= 390, "không tràn ngang trên điện thoại")
+        dung(not ngoai, f"trang không gọi ra ngoài {ngoai or ''}")
+        dung(await t.evaluate("document.fonts.check('800 60px \"Be Vietnam Pro\"', 'ưởng ệ')"), "có phông chữ tiếng Việt")
         dung(not loi, f"không có lỗi JavaScript {loi or ''}")
         await b.close()
 

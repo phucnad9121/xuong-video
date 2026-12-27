@@ -6,10 +6,10 @@ from pathlib import Path
 PORT = int(os.environ.get("CONG", 8765))  # kiểm thử dùng cổng riêng
 HERE = Path(__file__).resolve().parent
 FILES = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-         "/hang-loat.js": ("hang-loat.js", "text/javascript; charset=utf-8"),
+         **{f"/{t}.js": (f"{t}.js", "text/javascript; charset=utf-8") for t in ("bang", "hang-loat", "theo-doi")},
          "/mp4-muxer.js": ("mp4-muxer.js", "text/javascript; charset=utf-8")}
-MIME = {".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".mp3": "audio/mpeg"}
-for f in [*HERE.glob("giong/**/*"), *HERE.glob("mau/*")]:
+MIME = {".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".mp3": "audio/mpeg", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2"}
+for f in [*HERE.glob("giong/**/*"), *HERE.glob("vieneu/**/*"), *HERE.glob("chu/*"), *HERE.glob("mau/*")]:
     if f.is_file():
         r = f.relative_to(HERE).as_posix()
         FILES["/" + r] = (r, MIME.get(f.suffix, "application/octet-stream"))
@@ -66,6 +66,7 @@ class H(BaseHTTPRequestHandler):
 
 
 class MayChu(ThreadingHTTPServer):
+    request_queue_size = 128  # mặc định 5, trình duyệt mở 6 kết nối một lúc nên có file bị từ chối khi máy bận
     allow_reuse_address = os.name != "nt"  # trên Windows, bật cờ này thì hai bản cùng chiếm được một cổng
 
 

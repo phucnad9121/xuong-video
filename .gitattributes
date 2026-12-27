@@ -4,4 +4,6 @@
 *.wasm binary
 *.bin binary
 *.mp3 binary
+*.woff2 binary
+vieneu/** -text
 giong/** -text

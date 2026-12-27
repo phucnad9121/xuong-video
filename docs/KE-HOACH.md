@@ -1,11 +1,15 @@
 # Kế hoạch
 
 ## Đã có
-Thả ảnh, 3 kiểu kịch bản, sửa từng cảnh, hoàn tác, 24 giọng Việt trong trình duyệt, thu âm, nhạc tự tạo, 3 kiểu chữ, xuất MP4, lưu và mở dự án. Làm hàng loạt từ CSV/XLSX.
+Thả ảnh, 3 kiểu kịch bản, sửa từng cảnh, hoàn tác, 24 giọng Việt trong trình duyệt, thu âm, nhạc tự tạo, 3 kiểu chữ, xuất MP4, lưu và mở dự án. Làm hàng loạt từ CSV/XLSX. Giọng VieNeu trong trình duyệt. Mẫu video theo ngành, clip mở đầu. Theo dõi kết quả.
+
+Cả 5 giai đoạn đã làm xong phần mã (27/12/2026). Việc còn lại là dùng thật, xem mục dưới.
 
 ## Chưa kiểm tra
 - Nút thu âm.
 - Làm hàng loạt với ảnh sản phẩm thật và khi trang nằm ở tab nền.
+- Clip quay bằng điện thoại thật (mới thử bằng clip tự tạo).
+- Giọng VieNeu trên máy yếu. Trên máy Dân (i7-12700H) mất 1,6 đến 1,9 giây cho mỗi giây tiếng.
 - Chất lượng giọng khi nghe bằng tai: Dân cần nghe và ghi lại từ đọc sai.
 
 ## Giai đoạn 1: lên GitHub

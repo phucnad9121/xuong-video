@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xưởng video sản phẩm</title>
 <meta name="claude:search" content="Công cụ tạo video sản phẩm dọc 9:16 ngay trong trình duyệt. Người dùng thả ảnh, nhập tên, giá và điểm nổi bật, sửa từng cảnh, chọn một trong 24 giọng đọc tiếng Việt, thêm nhạc, xem trước rồi xuất MP4. Giao diện tiếng Việt, khung xem trước trên nền tím nhạt, nút đỏ cam. Còn gọi là trình dựng video ngắn, slideshow video maker, công cụ làm video affiliate.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="chu/chu.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141020);--ink:light-dark(#1b1530,#f2eefc);--dim:light-dark(#5d5575,#b6add0);--field:light-dark(#cdc6ff,#2d2458);--line:light-dark(#d9d4ea,#3b3360);--box:light-dark(#f6f4fd,#1e1833);--hot:#d9341a;--link:light-dark(#b92a12,#ff9a84)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -39,7 +39,7 @@ input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--hot);margin:0
 <label class="chk"><input id="safe" type="checkbox">Hiện vùng bị nút của TikTok/Shopee che</label>
 </section>
 <style>
-.work{padding:20px max(16px,3vw) 60px;display:grid;gap:30px;max-width:820px}
+.work{padding:20px max(16px,3vw) 60px;display:grid;gap:30px;max-width:920px}
 .part{display:grid;gap:14px}.head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 #drop{border:2px dashed var(--line);border-radius:12px;padding:14px;background:var(--box)}#drop.on{border-color:var(--hot)}
 #strip{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}
@@ -49,6 +49,11 @@ input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--hot);margin:0
 #out video{height:420px;max-width:100%;aspect-ratio:9/16;border-radius:12px;background:#000;display:block}
 progress{width:100%;height:12px;accent-color:var(--hot)}
 .warn{color:var(--link);font-size:14px}
+nav.row{gap:20px;font-weight:600}nav a{padding:8px 0}
+.cuon{overflow-x:auto}.cuon table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.cuon th,.cuon td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cuon thead th{font-size:13px;color:var(--dim);white-space:nowrap}
+#tdbang td{padding:8px 3px 0;border:0}#tdbang thead th{padding:6px 3px}#tdbang tr.ct td{padding:2px 4px 8px;border-bottom:1px solid var(--line)}#tdbang input{padding:6px 8px;font-size:15px;min-width:62px}#tdbang td:first-child input{min-width:150px}#tdbang input[type=date]{min-width:128px}#tdbang td:nth-child(3) input{min-width:84px}#tdbang button{padding:8px 10px;font-size:14px}#tdbang input[aria-invalid=true]{border-color:var(--hot)}
+#tdnhom th:first-child{width:34%}#tdnhom td,#tdnhom thead th+th{text-align:right}#tdnhom tbody th{font-weight:600}#tdnhom .it{color:var(--dim)}h3{margin:0;font-size:18px}
 #lodrop{border:2px dashed var(--line);border-radius:12px;padding:14px;background:var(--box)}#lodrop.on{border-color:var(--hot)}
 #lods{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #lods li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
@@ -60,16 +65,17 @@ progress{width:100%;height:12px;accent-color:var(--hot)}
 @media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="work">
-<section class="part"><div class="head"><h2>Sản phẩm</h2><div class="row"><button id="undo" disabled>Hoàn tác</button><button id="openp">Mở dự án</button><button id="savep">Lưu dự án</button></div></div>
+<nav class="row" aria-label="Các phần"><a href="#mot">Một video</a><a href="#lo">Nhiều video</a><a href="#td">Theo dõi kết quả</a></nav>
+<section class="part" id="mot"><div class="head"><h2>Sản phẩm</h2><div class="row"><button id="undo" disabled>Hoàn tác</button><button id="openp">Mở dự án</button><button id="savep">Lưu dự án</button></div></div>
 <div id="drop" class="row"><button id="pick" class="go">Chọn ảnh</button><span class="note" id="imgnote">Hoặc kéo thả ảnh vào đây. Đang dùng hình vẽ minh họa.</span></div>
 <input id="files" type="file" accept="image/*" multiple hidden><input id="projfile" type="file" accept=".json,application/json" hidden>
 <label>Tên sản phẩm<input id="name" maxlength="80"></label>
 <div class="two"><label>Giá<input id="price" maxlength="20"></label><label>Size<input id="sizes" maxlength="40"></label></div>
 <label>Điểm nổi bật, mỗi dòng một ý<textarea id="points" rows="3"></textarea></label>
 <p class="warn" id="claims" hidden></p>
-<div class="row"><label style="flex:1 1 200px">Kiểu kịch bản<select id="tpl"><option value="ask">Đặt câu hỏi mở đầu</option><option value="look">Nhìn kỹ chi tiết</option><option value="list">Những điều cần xem trước khi mua</option></select></label><button id="gen" class="go" style="align-self:end">Tạo kịch bản</button></div>
+<div class="row"><label style="flex:1 1 200px">Kiểu kịch bản<select id="tpl"><option value="ask">Đặt câu hỏi mở đầu</option><option value="look">Nhìn kỹ chi tiết</option><option value="list">Những điều cần xem trước khi mua</option></select></label><label style="flex:1 1 160px">Mẫu video<select id="mauv"><option value="">Chung</option><option value="nam">Đồ nam</option><option value="congnghe">Đồ công nghệ</option><option value="gym">Đồ tập gym</option></select></label><button id="gen" class="go" style="align-self:end">Tạo kịch bản</button></div>
 </section>
-<section class="part"><div class="head"><h2>Các cảnh</h2><button id="add">Thêm cảnh</button></div>
+<section class="part"><div class="head"><h2>Các cảnh</h2><div class="row"><button id="clip">Chèn clip mở đầu</button><button id="boclip" hidden>Bỏ clip</button><button id="add">Thêm cảnh</button></div></div><input id="fclip" type="file" accept="video/*" hidden>
 <div id="strip"></div>
 <div class="edit"><div class="head"><strong id="which"></strong><div class="row"><button id="left" aria-label="Chuyển cảnh lên trước">←</button><button id="right" aria-label="Chuyển cảnh ra sau">→</button><button id="dup">Nhân đôi</button><button id="del">Xóa</button></div></div>
 <label>Lời đọc<textarea id="line" rows="2"></textarea></label>
@@ -78,7 +84,7 @@ progress{width:100%;height:12px;accent-color:var(--hot)}
 <label>Chuyển động<select id="motion"><option value="in">Phóng vào</option><option value="out">Thu ra</option><option value="left">Lia trái</option><option value="right">Lia phải</option><option value="up">Lia lên</option><option value="down">Lia xuống</option><option value="none">Đứng yên</option></select></label>
 <label>Chuyển cảnh<select id="trans"><option value="fade">Mờ dần</option><option value="slide">Trượt ngang</option><option value="rise">Trượt lên</option><option value="cut">Cắt thẳng</option></select></label>
 <label>Khung ảnh<select id="fit"><option value="auto">Tự chọn</option><option value="cover">Lấp đầy</option><option value="blur">Giữ cả ảnh, nền mờ</option></select></label>
-<label>Số giây (0 là tự tính)<input id="dur" type="number" min="0" max="20" step="0.1"></label></div>
+<label>Số giây (0 là tự tính)<input id="dur" type="number" min="0" max="20" step="0.1"></label><label id="ofrom" hidden>Lấy clip từ giây<input id="from" type="number" min="0" max="600" step="0.1"></label></div>
 <div class="row"><button id="swap">Đổi ảnh</button><button id="vfile">Dùng file giọng</button><button id="rec">Thu âm</button><button id="vdel">Bỏ giọng</button></div>
 <p class="note" id="vstate"></p><input id="one" type="file" accept="image/*" hidden><input id="aud" type="file" accept="audio/*,video/mp4" hidden>
 </div></section>
@@ -90,14 +96,14 @@ progress{width:100%;height:12px;accent-color:var(--hot)}
 <section class="part"><h2>Nhạc và chữ</h2><div class="two">
 <label>Nhạc nền<select id="music"><option value="bright">Tươi vui (tự tạo)</option><option value="soft">Nhẹ nhàng (tự tạo)</option><option value="beat">Có nhịp (tự tạo)</option><option value="file">File nhạc của tôi</option><option value="off">Không nhạc</option></select></label>
 <label>Âm lượng nhạc<input id="vol" type="range" min="0" max="100"></label>
-<label>Kiểu chữ<select id="look"><option value="pop">Vàng viền đen</option><option value="clean">Trắng đổ bóng</option><option value="card">Nền trắng chữ đậm</option></select></label>
+<label>Kiểu chữ<select id="look"><option value="pop">Vàng viền đen</option><option value="clean">Trắng đổ bóng</option><option value="card">Nền trắng chữ đậm</option><option value="navy">Nền xanh đậm</option><option value="neon">Nền đen chữ xanh sáng</option><option value="power">Trắng viền cam</option></select></label>
 <label>Nhãn góc trên<input id="tag" maxlength="40"></label></div><input id="mfile" type="file" accept="audio/*" hidden></section>
 <section class="part"><h2>Xuất video</h2>
 <div class="row"><label style="flex:1 1 180px">Độ phân giải<select id="res"><option value="1080">1080 × 1920</option><option value="720">720 × 1280, xuất nhanh hơn</option></select></label><button id="export" class="go" style="align-self:end">Xuất MP4</button><button id="stop" hidden style="align-self:end">Dừng</button></div>
 <progress id="bar" max="1" value="0" hidden></progress><p id="xmsg" class="note" role="status">Video được dựng trong trình duyệt, ảnh không bị gửi đi đâu.</p>
 <div id="out" class="part" hidden><video id="res-v" controls playsinline></video><div class="row"><button id="dl" class="go">Tải MP4</button><button id="cap">Chép caption</button></div></div></section>
 <section class="part" id="lo"><div class="head"><h2>Làm nhiều video một lượt</h2><button id="lomau">Tải file mẫu</button></div>
-<p class="note">Điền bảng sản phẩm trong Excel hoặc Google Sheets, lưu dạng .xlsx hoặc CSV UTF-8. Ảnh được ghép theo tên file ghi trong bảng, nhiều ảnh thì cách nhau bằng dấu chấm phẩy. Nhạc, kiểu chữ, nhãn và độ phân giải lấy theo phần cài đặt ở trên.</p>
+<p class="note">Điền bảng sản phẩm trong Excel hoặc Google Sheets, lưu dạng .xlsx hoặc CSV UTF-8. Ảnh và clip được ghép theo tên file ghi trong bảng, nhiều ảnh thì cách nhau bằng dấu chấm phẩy. Nhạc, kiểu chữ, nhãn và độ phân giải lấy theo phần cài đặt ở trên.</p>
 <div id="lodrop" class="row"><button id="lobang" class="go">Chọn file bảng</button><button id="loanh">Chọn thư mục ảnh</button><span class="note">Hoặc kéo thả cả bảng và thư mục ảnh vào đây.</span></div>
 <input id="lofbang" type="file" accept=".csv,.tsv,.xlsx" hidden><input id="lofanh" type="file" webkitdirectory multiple hidden>
 <div class="row"><button id="lochay" class="go" disabled>Dựng 0 video</button><button id="lodung" hidden>Dừng</button><button id="lotai" disabled>Tải các video đạt</button><button id="loxoa" disabled>Xóa danh sách</button></div>
@@ -106,8 +112,15 @@ progress{width:100%;height:12px;accent-color:var(--hot)}
 <div id="loxem0"><div id="loxem" hidden><video id="lov" controls playsinline></video><div><label>Caption<textarea id="locap" rows="7" readonly></textarea></label>
 <div class="row"><button id="lodat" class="go">Đạt</button><button id="lotai1">Tải MP4</button><button id="lochep">Chép caption</button><button id="losua">Mở để sửa tay</button></div></div></div></div>
 </section>
+<section class="part" id="td"><div class="head"><h2>Theo dõi kết quả</h2><div class="row"><button id="tdthem">Thêm dòng</button><button id="tdnhap">Nhập CSV</button><button id="tdxuat">Xuất CSV</button><button id="tdxoa">Xóa bảng</button></div></div>
+<p class="note">Video tải về được ghi vào đây. Sau khi đăng, điền số liệu hoặc nhập từ CSV, XLSX. Bảng chỉ lưu trong trình duyệt này, nên thỉnh thoảng hãy xuất CSV để giữ.</p>
+<p class="note" id="tdmsg" role="status"></p><input id="tdfile" type="file" accept=".csv,.tsv,.xlsx" hidden>
+<div class="cuon" id="tdbang" hidden><table><thead><tr><th scope="col">Video</th><th scope="col">Ngày đăng</th><th scope="col">Kênh</th><th scope="col">View</th><th scope="col">Click</th><th scope="col">Đơn</th><th scope="col">Hoa hồng (đ)</th><th></th></tr></thead><tbody id="tdhang"></tbody></table></div>
+<div id="tdss" class="part" hidden><h3>So sánh</h3><p class="note" id="tdluu"></p><div id="tdnhom" class="part"></div></div></section>
 </div></main>
 <script src="mp4-muxer.js"></script>
+<script src="bang.js"></script>
 <script src="hang-loat.js"></script>
+<script src="theo-doi.js"></script>
 <script src="app.js"></script>
 </body></html>

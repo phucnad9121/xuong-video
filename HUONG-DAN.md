@@ -16,8 +16,22 @@
 
 Danh sách và video được giữ trong trình duyệt đến khi bấm "Xóa danh sách" hoặc mở bảng mới.
 
+## Clip mở đầu và mẫu video
+
+- "Mẫu video" đổi kiểu chữ, nhạc, chuyển động và câu mở đầu. Chọn mẫu xong bấm "Tạo kịch bản".
+- "Chèn clip mở đầu" đặt clip tự quay vào cảnh 1, không lấy tiếng. Chỉnh "Lấy clip từ giây" và "Số giây" nếu cần. Clip nên là MP4 (H.264), dưới 100 MB. iPhone: chọn Cài đặt > Camera > Định dạng > Tương thích nhất.
+- Làm hàng loạt thì ghi vào cột "mẫu video" và "clip mở đầu".
+
+## Theo dõi kết quả
+
+1. Tải video về là video tự có trong bảng "Theo dõi kết quả".
+2. Đăng xong, điền ngày, kênh, view, click, đơn, hoa hồng. Hoặc nhập từ CSV, XLSX: dòng trùng mã hoặc trùng tên sẽ được cập nhật.
+3. Xem phần "So sánh". Mỗi nhóm nên có từ 5 video mới đáng tin.
+4. Thỉnh thoảng bấm "Xuất CSV" để giữ, vì bảng chỉ nằm trong trình duyệt.
+
 Giọng: VieNeu-TTS (Apache 2.0), https://github.com/pnnbao97/VieNeu-TTS
 Ghi MP4: mp4-muxer (MIT), xem LICENSE-mp4-muxer.txt
 Ý tưởng cách dựng cảnh, phụ đề và nhạc nền nhỏ đi khi có lời: ecommerce-video-skills, https://github.com/xianyu110/ecommerce-video-skills
 Giọng nhẹ: VietTiny-TTS (Apache 2.0), https://github.com/quzanh1130/VietTiny-TTS, xem giong/NOTICE.txt
+VieNeu trong trình duyệt: vieneu-tts-web (Apache 2.0), https://github.com/webdev-toanpham/vieneu-tts-web, xem vieneu/NOTICE.txt
 Chạy model: onnxruntime-web (MIT)
