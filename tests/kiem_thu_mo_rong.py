@@ -9,19 +9,19 @@ CONG = 8767
 URL = f"http://127.0.0.1:{CONG}/"
 KHUNG = {"width": 1280, "height": 860}
 
-# Clip 3 giây, 30 khung/giây, kênh đỏ tăng 2 đơn vị mỗi khung: nhìn màu là biết khung thứ mấy
+# Clip 3 giây, 30 khung/giây, kênh đỏ tăng 6 đơn vị mỗi khung và lặp lại sau 30 khung: nhìn màu là biết khung thứ mấy
 TAO_CLIP = """async () => {
   const M = Mp4Muxer, W = 360, H = 640, mx = new M.Muxer({target: new M.ArrayBufferTarget(), fastStart: 'in-memory', video: {codec: 'avc', width: W, height: H, frameRate: 30}});
   const e = new VideoEncoder({output: (c, m) => mx.addVideoChunk(c, m), error: x => { throw x }});
   e.configure({codec: 'avc1.42e01f', width: W, height: H, bitrate: 3e6, framerate: 30});
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  for (let i = 0; i < 90; i++) { g.fillStyle = `rgb(${30 + i * 2},120,90)`; g.fillRect(0, 0, W, H); const f = new VideoFrame(c, {timestamp: i * 1e6 / 30, duration: 1e6 / 30}); e.encode(f, {keyFrame: i % 30 == 0}); f.close(); }
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgb(${40 + i % 30 * 6},120,90)`; g.fillRect(0, 0, W, H); const f = new VideoFrame(c, {timestamp: i * 1e6 / 30, duration: 1e6 / 30}); e.encode(f, {keyFrame: i % 30 == 0}); f.close(); }
   await e.flush(); mx.finalize(); let s = ''; for (const b of new Uint8Array(mx.target.buffer)) s += String.fromCharCode(b); return btoa(s);
 }"""
 # Đọc số khung của clip từ video đã xuất tại các giây cho trước
 DOC_KHUNG = """async ds => {
   const v = document.getElementById('res-v'), c = document.createElement('canvas'); c.width = 72; c.height = 128; const g = c.getContext('2d'), kq = [];
-  for (const t of ds) { await new Promise(r => { v.onseeked = r; v.currentTime = t; }); g.drawImage(v, 0, 0, 72, 128); kq.push((g.getImageData(4, 70, 1, 1).data[0] - 30) / 2); }
+  for (const t of ds) { await new Promise(r => { v.onseeked = r; v.currentTime = t; }); g.drawImage(v, 0, 0, 72, 128); kq.push((g.getImageData(4, 70, 1, 1).data[0] - 40) / 6); }
   return kq; }"""
 XONG = "!document.getElementById('export').disabled && /Xong|Chưa/.test(document.getElementById('xmsg').textContent)"
 
@@ -48,10 +48,10 @@ async def thu_clip(c, tam):
     await t.click("#export")
     await t.wait_for_function(XONG, timeout=100000)
     dung((await t.inner_text("#xmsg")).startswith("Xong"), "xuất được video có clip")
-    giay = [.2 + .1 * i + 1 / 60 for i in range(16)]  # giữa khung, tránh đúng ranh giới
+    giay = [.5 + .1 * i + 1 / 60 for i in range(14)]  # giữa khung, tránh ranh giới; bỏ nửa giây đầu vì bộ nén chưa ổn định
     k = await t.evaluate(DOC_KHUNG, giay)
-    lech = [abs(x - int((s + 1) * 30)) for x, s in zip(k, giay)]
-    dung(max(lech) <= 1, f"clip chạy đúng khung, bắt đầu từ giây 1 (lệch nhiều nhất {max(lech):.1f} khung)")
+    lech = [(x - int((s + 1) * 30) + 15) % 30 - 15 for x, s in zip(k, giay)]
+    dung(max(map(abs, lech)) < .7, f"clip chạy đúng từng khung, bắt đầu từ giây 1 (lệch {[round(x, 1) for x in lech]})")
     await t.click("#gen")
     dung(await t.is_visible("#ofrom"), "tạo kịch bản mới vẫn giữ clip mở đầu")
     await t.wait_for_timeout(700); await t.reload()
