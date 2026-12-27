@@ -6,6 +6,16 @@
 4. Bấm "Phát" là có giọng đọc. Danh sách giọng có 24 giọng nhẹ chạy ngay, nhóm cuối là VieNeu bản gốc (lần đầu phải tải model).
 5. Bấm "Phát" để xem, "Xuất MP4" để lấy video. Đóng cửa sổ đen để tắt.
 
+## Làm nhiều video một lượt
+
+1. Kéo xuống phần "Làm nhiều video một lượt", bấm "Tải file mẫu" rồi mở bằng Excel hoặc Google Sheets.
+2. Điền mỗi sản phẩm một dòng. Bắt buộc có tên và tên file ảnh. Nhiều điểm nổi bật hoặc nhiều ảnh thì cách nhau bằng dấu chấm phẩy. Giá nên ghi `320000` hoặc `320k`, vì Excel có thể đổi `320.000` thành `320`.
+3. Lưu dạng .xlsx hoặc "CSV UTF-8", rồi kéo cả bảng và thư mục ảnh vào trang. Dòng nào thiếu ảnh hoặc sai dữ liệu sẽ có lý do ngay tại dòng đó. Thiếu ảnh thì thả thêm ảnh; sai dữ liệu thì sửa bảng rồi thả lại.
+4. Chọn nhạc, kiểu chữ, độ phân giải ở phần trên, rồi bấm "Dựng". Có thể dừng và chạy tiếp, kể cả sau khi đóng trang.
+5. Xem từng video, bấm "Đạt", rồi "Tải các video đạt" để lấy file zip gồm MP4 và caption kèm link.
+
+Danh sách và video được giữ trong trình duyệt đến khi bấm "Xóa danh sách" hoặc mở bảng mới.
+
 Giọng: VieNeu-TTS (Apache 2.0), https://github.com/pnnbao97/VieNeu-TTS
 Ghi MP4: mp4-muxer (MIT), xem LICENSE-mp4-muxer.txt
 Ý tưởng cách dựng cảnh, phụ đề và nhạc nền nhỏ đi khi có lời: ecommerce-video-skills, https://github.com/xianyu110/ecommerce-video-skills

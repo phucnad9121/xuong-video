@@ -19,11 +19,14 @@ Chủ dự án: Dân, lập trình viên full-stack. Mục đích: tự làm vid
 |---|---|
 | `index.html` | Giao diện và CSS |
 | `app.js` | Toàn bộ logic: trạng thái, vẽ khung hình, âm thanh, giọng, xuất MP4 |
+| `hang-loat.js` | Làm hàng loạt: đọc CSV/XLSX, ghép ảnh, hàng chờ, duyệt, tải zip |
 | `mp4-muxer.js` | Thư viện ghi MP4 5.2.2 (MIT), không sửa |
 | `giong/` | VietTiny-TTS (Apache 2.0) và onnxruntime-web 1.31.1 (MIT). Xem `NOTICE.txt` |
 | `mau/0..4.mp3` | Giọng thu sẵn cho kịch bản mẫu, đúng thứ tự cảnh |
 | `mo_cong_cu.py`, `mo-cong-cu.bat` | Máy chủ cục bộ 127.0.0.1:8765, thêm giọng VieNeu bản gốc |
-| `tests/kiem_thu.py` | Kiểm thử đầu cuối bằng Playwright |
+| `tests/kiem_thu.py` | Kiểm thử đầu cuối bằng Playwright, cổng 8765 |
+| `tests/kiem_thu_hang_loat.py` | Kiểm thử hàng loạt, cổng 8766, chạy song song được với bộ trên |
+| `tests/chung.py` | Phần dùng chung: mở máy chủ, báo kết quả |
 
 ## Cách `app.js` hoạt động
 - `S` là trạng thái dạng JSON (sản phẩm, cảnh, nhạc, giọng). Dữ liệu nặng nằm ở `blobs`, `imgs`, `auds` theo khóa; `S` chỉ giữ khóa. Khóa `mau-*` là dữ liệu mẫu.
@@ -33,9 +36,13 @@ Chủ dự án: Dân, lập trình viên full-stack. Mục đích: tự làm vid
 - `mix()` trộn giọng và nhạc bằng OfflineAudioContext, có nhớ kết quả theo `mixKey`.
 - Giọng: `S.voice` là `t:<mã>` (VietTiny, trong trình duyệt) hoặc `v:<tên>` (VieNeu, qua `api/doc` của máy chủ cục bộ). `speakAll()` chỉ đọc các cảnh thiếu hoặc đã đổi lời.
 - `render()` xuất bằng WebCodecs, ưu tiên H.264 và AAC.
+- Hàng loạt: `app.js` gọi `HangLoat({...})` cuối phần khởi động. `dungMot()` tạm thay `S` bằng dữ liệu của một sản phẩm rồi trả lại, nên trong lúc dựng phần sửa bị khóa (`inert`) và không được gọi `all()`. Ảnh, giọng của mỗi video được giải phóng ngay sau khi dựng.
+- Khóa IndexedDB của hàng loạt: `lo` (danh sách), `lo-a-<đường dẫn>` (ảnh), `lo-v-<id>` (video). Mở lại trang thì chạy tiếp được.
 - Tự lưu vào IndexedDB `xuong-video`. Giữ tên khóa, dữ liệu cũ phải mở được sau khi nâng cấp (`good()` điền trường còn thiếu).
 
 ## Dễ vấp
+- Excel để kiểu Mỹ tự đổi giá `320.000` thành số `320`. `docGia()` báo lỗi các giá dưới 1000 không có đơn vị, đừng bỏ.
+- Vòng lặp dài dùng `nghi()`, không dùng `setTimeout`: Chrome làm chậm hẹn giờ khi trang ở tab nền.
 - `mo_cong_cu.py` chỉ phục vụ file có trong `FILES`, `giong/` và `mau/`. Thêm file ở nơi khác phải khai báo vào `FILES`.
 - Đổi câu trong kịch bản mẫu thì giọng thu sẵn không khớp nữa, trang sẽ tự đọc lại bằng model.
 - Không dùng `new Function`, `eval`, hay `innerHTML` với dữ liệu người dùng.
@@ -46,6 +53,7 @@ Chủ dự án: Dân, lập trình viên full-stack. Mục đích: tự làm vid
 ```
 python mo_cong_cu.py              # chạy thử, mở http://127.0.0.1:8765
 pip install playwright soundfile numpy
-python tests/kiem_thu.py          # cần Google Chrome
+python tests/kiem_thu.py             # cần Google Chrome
+python tests/kiem_thu_hang_loat.py    # thêm số 20 ở cuối để thử tải 20 video
 ```
 Chạy kiểm thử trước mỗi commit. Thêm tính năng thì thêm kiểm thử cho nó.

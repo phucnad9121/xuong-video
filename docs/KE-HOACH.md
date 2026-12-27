@@ -1,10 +1,11 @@
 # Kế hoạch
 
 ## Đã có
-Thả ảnh, 3 kiểu kịch bản, sửa từng cảnh, hoàn tác, 24 giọng Việt trong trình duyệt, thu âm, nhạc tự tạo, 3 kiểu chữ, xuất MP4, lưu và mở dự án.
+Thả ảnh, 3 kiểu kịch bản, sửa từng cảnh, hoàn tác, 24 giọng Việt trong trình duyệt, thu âm, nhạc tự tạo, 3 kiểu chữ, xuất MP4, lưu và mở dự án. Làm hàng loạt từ CSV/XLSX.
 
 ## Chưa kiểm tra
 - Nút thu âm.
+- Làm hàng loạt với ảnh sản phẩm thật và khi trang nằm ở tab nền.
 - Chất lượng giọng khi nghe bằng tai: Dân cần nghe và ghi lại từ đọc sai.
 
 ## Giai đoạn 1: lên GitHub

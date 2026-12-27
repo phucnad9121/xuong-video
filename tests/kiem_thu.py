@@ -1,17 +1,9 @@
 """Kiểm thử đầu cuối: mẫu có giọng, tạo kịch bản, đọc lại lời đã sửa, xuất MP4. Cần Google Chrome."""
-import asyncio, os, socket, subprocess, sys, time, urllib.request
-from pathlib import Path
+import asyncio
 from playwright.async_api import async_playwright
+from chung import dung, may_chu
 
-sys.stdout.reconfigure(encoding="utf-8")  # Windows mặc định cp1252, in tiếng Việt sẽ lỗi
-GOC = Path(__file__).resolve().parent.parent
 URL = "http://127.0.0.1:8765/"
-
-
-def dung(dk, ten):
-    if not dk:
-        raise AssertionError(ten)
-    print("ĐẠT:", ten, flush=True)
 
 
 async def chay():
@@ -51,24 +43,6 @@ async def chay():
 
 
 if __name__ == "__main__":
-    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": str(GOC / "tests" / "gia_lap"), "KHONG_MO_TRINH_DUYET": "1"}
-    lenh = [sys.executable, str(GOC / "mo_cong_cu.py")]
-    with socket.socket() as k:
-        k.settimeout(.5)
-        if k.connect_ex(("127.0.0.1", 8765)) == 0:
-            sys.exit("Cổng 8765 đang bận. Hãy tắt công cụ đang chạy rồi thử lại.")
-    sv = subprocess.Popen(lenh, env=env, stdout=subprocess.DEVNULL)
-    try:
-        for _ in range(50):
-            try:
-                urllib.request.urlopen(URL, timeout=1); break
-            except OSError:
-                time.sleep(.2)
-        if sv.poll() is not None:
-            sys.exit("Không mở được công cụ ở cổng 8765.")
-        ban2 = subprocess.run(lenh, env=env, capture_output=True, timeout=15)
-        dung(ban2.returncode != 0 and "đang bận" in ban2.stderr.decode("utf-8"), "mở lần hai thì báo cổng bận")
+    with may_chu(8765, thu_mo_lai=True):
         asyncio.run(chay())
-        print("Tất cả đều đạt.")
-    finally:
-        sv.kill()
+    print("Tất cả đều đạt.")

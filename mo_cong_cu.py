@@ -3,9 +3,10 @@ import io, json, os, sys, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-PORT = 8765
+PORT = int(os.environ.get("CONG", 8765))  # kiểm thử dùng cổng riêng
 HERE = Path(__file__).resolve().parent
 FILES = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+         "/hang-loat.js": ("hang-loat.js", "text/javascript; charset=utf-8"),
          "/mp4-muxer.js": ("mp4-muxer.js", "text/javascript; charset=utf-8")}
 MIME = {".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".mp3": "audio/mpeg"}
 for f in [*HERE.glob("giong/**/*"), *HERE.glob("mau/*")]:

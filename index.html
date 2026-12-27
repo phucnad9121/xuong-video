@@ -49,6 +49,13 @@ input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--hot);margin:0
 #out video{height:420px;max-width:100%;aspect-ratio:9/16;border-radius:12px;background:#000;display:block}
 progress{width:100%;height:12px;accent-color:var(--hot)}
 .warn{color:var(--link);font-size:14px}
+#lodrop{border:2px dashed var(--line);border-radius:12px;padding:14px;background:var(--box)}#lodrop.on{border-color:var(--hot)}
+#lods{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#lods li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+#lods strong{flex:1 1 200px;overflow-wrap:anywhere}#lods p{flex:1 1 100%;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.tt{font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--box);font-variant-numeric:tabular-nums}
+.tt[data-tt=dang],.tt[data-tt=duyet]{background:var(--field)}.tt[data-tt=dat]{background:#1c7a45;color:#fff}.tt[data-tt=loi]{background:var(--hot);color:#fff}
+#loxem{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:14px}#loxem video{height:420px;max-width:100%;aspect-ratio:9/16;border-radius:12px;background:#000}#loxem>div{flex:1 1 220px;display:grid;gap:12px;align-content:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.stage{position:static;min-height:0}#cv{height:min(56vh,480px)}}
 @media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -89,7 +96,18 @@ progress{width:100%;height:12px;accent-color:var(--hot)}
 <div class="row"><label style="flex:1 1 180px">Độ phân giải<select id="res"><option value="1080">1080 × 1920</option><option value="720">720 × 1280, xuất nhanh hơn</option></select></label><button id="export" class="go" style="align-self:end">Xuất MP4</button><button id="stop" hidden style="align-self:end">Dừng</button></div>
 <progress id="bar" max="1" value="0" hidden></progress><p id="xmsg" class="note" role="status">Video được dựng trong trình duyệt, ảnh không bị gửi đi đâu.</p>
 <div id="out" class="part" hidden><video id="res-v" controls playsinline></video><div class="row"><button id="dl" class="go">Tải MP4</button><button id="cap">Chép caption</button></div></div></section>
+<section class="part" id="lo"><div class="head"><h2>Làm nhiều video một lượt</h2><button id="lomau">Tải file mẫu</button></div>
+<p class="note">Điền bảng sản phẩm trong Excel hoặc Google Sheets, lưu dạng .xlsx hoặc CSV UTF-8. Ảnh được ghép theo tên file ghi trong bảng, nhiều ảnh thì cách nhau bằng dấu chấm phẩy. Nhạc, kiểu chữ, nhãn và độ phân giải lấy theo phần cài đặt ở trên.</p>
+<div id="lodrop" class="row"><button id="lobang" class="go">Chọn file bảng</button><button id="loanh">Chọn thư mục ảnh</button><span class="note">Hoặc kéo thả cả bảng và thư mục ảnh vào đây.</span></div>
+<input id="lofbang" type="file" accept=".csv,.tsv,.xlsx" hidden><input id="lofanh" type="file" webkitdirectory multiple hidden>
+<div class="row"><button id="lochay" class="go" disabled>Dựng 0 video</button><button id="lodung" hidden>Dừng</button><button id="lotai" disabled>Tải các video đạt</button><button id="loxoa" disabled>Xóa danh sách</button></div>
+<p class="note" id="lodem"></p><p class="note" id="lomsg" role="status"></p>
+<ol id="lods"></ol>
+<div id="loxem0"><div id="loxem" hidden><video id="lov" controls playsinline></video><div><label>Caption<textarea id="locap" rows="7" readonly></textarea></label>
+<div class="row"><button id="lodat" class="go">Đạt</button><button id="lotai1">Tải MP4</button><button id="lochep">Chép caption</button><button id="losua">Mở để sửa tay</button></div></div></div></div>
+</section>
 </div></main>
 <script src="mp4-muxer.js"></script>
+<script src="hang-loat.js"></script>
 <script src="app.js"></script>
 </body></html>

@@ -14,6 +14,7 @@ Tạo video sản phẩm dọc 9:16 có giọng đọc tiếng Việt ngay trong
 - 24 giọng đọc tiếng Việt chạy ngay trong trang, hoặc tự thu âm.
 - Phụ đề, nhạc nền tự tạo và nhỏ đi khi có lời.
 - Xuất MP4 720p hoặc 1080p.
+- Làm hàng loạt từ bảng CSV hoặc XLSX: ghép ảnh theo tên file, dựng lần lượt, duyệt từng video, tải một file zip kèm caption và link.
 - Tự lưu trong trình duyệt, lưu và mở lại file dự án.
 
 ## Cách hoạt động
@@ -33,6 +34,7 @@ Kiểm thử (cần Google Chrome):
 ```
 pip install playwright soundfile numpy
 python tests/kiem_thu.py
+python tests/kiem_thu_hang_loat.py
 ```
 
 Việc sắp làm: xem [docs/KE-HOACH.md](docs/KE-HOACH.md).
