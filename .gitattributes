@@ -1,0 +1,7 @@
+* text=auto
+*.bat text eol=crlf
+*.onnx binary
+*.wasm binary
+*.bin binary
+*.mp3 binary
+giong/** -text

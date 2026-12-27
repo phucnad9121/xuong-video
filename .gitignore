@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+node_modules/
+.env*
+.claude/settings.local.json
+*.mp4
+*.xlsx
+/anh/
+/du-an/
+/ket-qua/
