@@ -132,7 +132,9 @@ function dongBo(){ // xem trước: cho clip chạy theo thời điểm T
 }
 async function tuaClip(P,t){ // khi xuất: tua clip đến đúng khung rồi mới vẽ
   const x=P.find(x=>t<x.t+x.d)||P.at(-1),v=imgs.get(x.s.img);if(!laClip(v))return;
-  const o=viTri(v,x.s,t-x.t);if(Math.abs(v.currentTime-o)<.001)return;const s=cho(v,'seeked',10);v.currentTime=o;await s;
+  const o=viTri(v,x.s,t-x.t)+.004;if(Math.abs(v.currentTime-o)<.001)return;const s=cho(v,'seeked',10);v.currentTime=o;await s; // cộng 4 ms để không rơi đúng ranh giới hai khung
+  // Chrome có thể báo seeked khi hình vẫn là khung cũ. Xem mốc thời gian của khung: khớp thì vẽ, chưa khớp thì chờ đến khi 50 ms không đổi nữa
+  for(let cu=NaN,luc=performance.now();;){const f=new VideoFrame(v),m=f.timestamp/1e6;f.close();if(o-m>=-.001&&o-m<1/60)return;if(m!=cu){cu=m;luc=performance.now()}else if(performance.now()-luc>50)return;await nghi()}
 }
 const pv=$('cv').getContext('2d');
 function show(){
@@ -259,8 +261,9 @@ $('voice').append(grp('VieNeu trong trình duyệt: hay hơn, chậm hơn, lần
 let vnP=null;
 const vnWeb=()=>vnP||=(async()=>{ // VieNeu-TTS chạy trong trang, model tải từ Hugging Face và GitHub rồi giữ trong bộ nhớ đệm
   const M=await import(new URL('vieneu/index.js',document.baseURI).href),loi=M.supportIssue();if(loi)throw Error(loi=='too-small'?'máy này không đủ bộ nhớ cho giọng VieNeu':'trình duyệt này không chạy được giọng VieNeu');
-  const t=new M.VieneuTTS({prefillWorker:false,onProgress:({loaded,total})=>{const m=`Đang tải giọng VieNeu ${Math.round(loaded/total*100)}%. Chỉ tải một lần.`;for(const i of['vmsg','xmsg','lomsg'])$(i).textContent=m}});
-  try{await t.load()}catch(e){t.dispose();throw e}return{M,t};
+  const cu=['vmsg','xmsg','lomsg'].map(i=>[$(i),$(i).textContent]); // báo tiến độ ở cả ba chỗ, tải xong thì trả lại chữ cũ
+  const t=new M.VieneuTTS({prefillWorker:false,onProgress:({loaded,total})=>{for(const[e]of cu)e.textContent=`Đang tải giọng VieNeu ${Math.round(loaded/total*100)}%. Chỉ tải một lần.`}});
+  try{await t.load()}catch(e){t.dispose();throw e}finally{for(const[e,chu]of cu)if(e.textContent.startsWith('Đang tải giọng VieNeu'))e.textContent=chu}return{M,t};
 })().catch(e=>{vnP=null;throw e});
 $('voice').addEventListener('change',()=>{if(!busy&&vnP&&S.voice[0]!='w'){vnP.then(x=>x.t.dispose()).catch(()=>{});vnP=null}}); // đổi sang giọng nhẹ thì trả lại khoảng 350 MB bộ nhớ
 if(local)fetch('api/giong').then(r=>r.json()).then(d=>{$('voice').append(grp('VieNeu bản gốc, đọc hay hơn nhưng chậm hơn',d.giong.map(v=>['v:'+v,v])));$('voice').value=S.voice;$('vnote').textContent='Nhóm cuối danh sách là VieNeu bản gốc, chạy trên máy này. Lần đầu phải tải model.'}).catch(()=>{});
@@ -277,10 +280,10 @@ async function say(text,v){
   if(!r.ok)throw Error((await r.json().catch(()=>({}))).loi||'máy chủ giọng báo lỗi '+r.status);return r.blob();
 }
 const BTN=['speak','try','export','gen','play'],lock=(b,m)=>{busy=b;for(const i of BTN)$(i).disabled=b;if(m!=null)$('vmsg').textContent=m;lo?.ve()};
-async function speakAll(force){ // tạo giọng cho cảnh còn thiếu, hoặc mọi cảnh nếu force
+async function speakAll(force,bao=()=>{}){ // tạo giọng cho cảnh còn thiếu, hoặc mọi cảnh nếu force
   const v=S.voice,jobs=S.scenes.filter(s=>force?s.line.trim()&&!s.mute:need(s)).map(s=>[s.id,s.line]);if(!jobs.length)return;
   lock(true,'Đang chuẩn bị giọng đọc. Lần đầu cần tải model.');
-  try{for(let i=0;i<jobs.length;i++){$('vmsg').textContent=`Đang đọc cảnh ${i+1}/${jobs.length}.`;await new Promise(r=>setTimeout(r));const k=await put('aud',await say(jobs[i][1],v)),s=S.scenes.find(x=>x.id==jobs[i][0]);if(s)Object.assign(s,{voice:k,vtext:jobs[i][1],vsrc:'ai',vby:v})}
+  try{for(let i=0;i<jobs.length;i++){$('vmsg').textContent=`Đang đọc cảnh ${i+1}/${jobs.length}.`;bao(i+1,jobs.length);await new Promise(r=>setTimeout(r));const k=await put('aud',await say(jobs[i][1],v)),s=S.scenes.find(x=>x.id==jobs[i][0]);if(s)Object.assign(s,{voice:k,vtext:jobs[i][1],vsrc:'ai',vby:v})}
     lock(false,'Đã có giọng cho mọi cảnh.')}
   catch(e){lock(false,'Chưa tạo được giọng: '+e.message);throw e}finally{all()}
 }
@@ -311,7 +314,7 @@ async function render(bao=p=>{$('bar').value=p;$('xmsg').textContent=`Đang dự
   }finally{for(const e of[ve,ae])if(e.state!='closed')e.close()}
 }
 $('export').onclick=async()=>{
-  pause();if(S.auto)try{$('xmsg').textContent='Đang tạo giọng đọc.';await speakAll()}catch(e){$('xmsg').textContent='Chưa tạo được giọng: '+e.message+' Tắt mục tự đọc nếu muốn xuất không giọng.';return}
+  pause();if(S.auto)try{$('xmsg').textContent='Đang tạo giọng đọc.';await speakAll(false,(i,n)=>$('xmsg').textContent=`Đang tạo giọng đọc, cảnh ${i}/${n}.`)}catch(e){$('xmsg').textContent='Chưa tạo được giọng: '+e.message+' Tắt mục tự đọc nếu muốn xuất không giọng.';return}
   stopFlag=false;lock(true);$('bar').hidden=$('stop').hidden=false;$('out').hidden=true;document.querySelector('.work').querySelectorAll('.part').forEach((p,i)=>{if(i<4&&p.id!='out')p.inert=true});
   try{const r=await render();lastBlob=r.blob;lastInfo=thongTin();const v=$('res-v');URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(r.blob);$('out').hidden=false;$('xmsg').textContent=`Xong: ${total().toFixed(1)} giây, ${(r.blob.size/1048576).toFixed(1)} MB.`+(r.odd?' Trình duyệt này không có bộ nén H.264/AAC, video có thể không đăng được. Hãy xuất lại bằng Chrome trên Windows hoặc macOS.':'')}
   catch(e){$('xmsg').textContent=e.message=='stop'?'Đã dừng xuất video.':'Chưa xuất được: '+e.message}

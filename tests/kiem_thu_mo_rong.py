@@ -48,9 +48,10 @@ async def thu_clip(c, tam):
     await t.click("#export")
     await t.wait_for_function(XONG, timeout=100000)
     dung((await t.inner_text("#xmsg")).startswith("Xong"), "xuất được video có clip")
-    k = await t.evaluate(DOC_KHUNG, [0.25, 0.75, 1.25, 1.75])
-    lech = [abs(x - (s + 1) * 30) for x, s in zip(k, [0.25, 0.75, 1.25, 1.75])]
-    dung(max(lech) <= 3, f"clip chạy đúng khung, bắt đầu từ giây 1 (lệch nhiều nhất {max(lech):.1f} khung)")
+    giay = [.2 + .1 * i + 1 / 60 for i in range(16)]  # giữa khung, tránh đúng ranh giới
+    k = await t.evaluate(DOC_KHUNG, giay)
+    lech = [abs(x - int((s + 1) * 30)) for x, s in zip(k, giay)]
+    dung(max(lech) <= 1, f"clip chạy đúng khung, bắt đầu từ giây 1 (lệch nhiều nhất {max(lech):.1f} khung)")
     await t.click("#gen")
     dung(await t.is_visible("#ofrom"), "tạo kịch bản mới vẫn giữ clip mở đầu")
     await t.wait_for_timeout(700); await t.reload()
@@ -98,6 +99,44 @@ async def thu_mau(c):
         await t.select_option("#tpl", k); await t.click("#gen"); cau.add(await t.input_value("#line"))
     dung(len(cau) == 5, "mỗi kiểu kịch bản có câu mở đầu riêng")
     dung(not t.loi, f"mẫu: không có lỗi JavaScript {t.loi or ''}")
+
+
+# Giọng VieNeu giả lập: tải có tiến độ, đọc ra một tiếng bíp, để không phải tải model 272 MB
+VIENEU_GIA = """
+const cho = ms => new Promise(r => setTimeout(r, ms));
+export const supportIssue = () => null;
+export class VieneuTTS {
+  constructor(o) { this.o = o; }
+  async load() { for (const loaded of [50, 100]) { this.o.onProgress({ loaded, total: 100 }); await cho(150); } }
+  async synthesize() { await cho(150); return { audio: Float32Array.from({ length: 48000 }, (_, i) => Math.sin(i * .03) * .3), sampleRate: 48000 }; }
+  dispose() {}
+}
+export function toWav(a, sr) {
+  const v = new DataView(new ArrayBuffer(44 + a.length * 2)), chu = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  chu(0, 'RIFF'); v.setUint32(4, 36 + a.length * 2, true); chu(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); chu(36, 'data'); v.setUint32(40, a.length * 2, true);
+  a.forEach((x, i) => v.setInt16(44 + i * 2, x * 32767, true)); return new Blob([v], { type: 'audio/wav' });
+}"""
+
+
+async def thu_trang_thai(c):
+    """Dòng trạng thái khi tải model VieNeu không bị kẹt lại sau khi tải xong."""
+    t = await mo(c)
+    await t.route("**/vieneu/index.js", lambda r: r.fulfill(content_type="text/javascript", body=VIENEU_GIA))
+    lo, xuat = await t.inner_text("#lomsg"), await t.inner_text("#xmsg")
+    await t.select_option("#voice", "w:Mai Anh"); await t.select_option("#res", "720")
+    await t.evaluate("window.nk=[];new MutationObserver(()=>nk.push(document.getElementById('xmsg').textContent)).observe(document.getElementById('xmsg'),{childList:true})")
+    await t.click("#try")
+    await t.wait_for_function("document.getElementById('vmsg').textContent=='Đang phát thử.'", timeout=15000)
+    dung(await t.inner_text("#xmsg") == xuat and await t.inner_text("#lomsg") == lo, "nghe thử VieNeu: tải xong thì trả lại dòng trạng thái cũ")
+    await t.evaluate("nk.length=0"); await t.reload(); await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
+    await t.evaluate("window.nk=[];new MutationObserver(()=>nk.push(document.getElementById('xmsg').textContent)).observe(document.getElementById('xmsg'),{childList:true})")
+    await t.click("#export")
+    await t.wait_for_function(XONG, timeout=60000)
+    nk = await t.evaluate("nk")
+    tai, doc = next(i for i, x in enumerate(nk) if "VieNeu 100%" in x), next((i for i, x in enumerate(nk) if x == "Đang tạo giọng đọc, cảnh 2/5."), -1)
+    dung(doc > tai and not any("Đang tải" in x for x in nk[doc:]) and nk[-1].startswith("Xong"), "xuất bằng VieNeu: dòng trạng thái chuyển từ tải sang đọc từng cảnh")
+    dung(not t.loi, f"trạng thái: không có lỗi JavaScript {t.loi or ''}")
 
 
 async def thu_theo_doi(c):
@@ -156,7 +195,7 @@ async def chay():
             if "vieneu" in sys.argv:
                 return await thu_vieneu(p, sys.argv[2] if len(sys.argv) > 2 else d)
             b = await p.chromium.launch(channel="chrome")
-            await asyncio.gather(thu_clip(await b.new_context(viewport=KHUNG), Path(d)), thu_mau(await b.new_context(viewport=KHUNG)), thu_theo_doi(await b.new_context(viewport=KHUNG)))
+            await asyncio.gather(thu_clip(await b.new_context(viewport=KHUNG), Path(d)), thu_mau(await b.new_context(viewport=KHUNG)), thu_theo_doi(await b.new_context(viewport=KHUNG)), thu_trang_thai(await b.new_context(viewport=KHUNG)))
             await b.close()
 
 

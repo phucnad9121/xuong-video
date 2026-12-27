@@ -49,6 +49,7 @@ Chủ dự án: Dân, lập trình viên full-stack. Mục đích: tự làm vid
 
 ## Dễ vấp
 - Excel để kiểu Mỹ tự đổi giá `320.000` thành số `320`. `docGia()` báo lỗi các giá dưới 1000 không có đơn vị, đừng bỏ.
+- Sự kiện `seeked` của thẻ video có thể đến trước khi hình đổi. `tuaClip()` phải đối chiếu mốc thời gian của `VideoFrame`, đừng bỏ.
 - Vòng lặp dài dùng `nghi()`, không dùng `setTimeout`: Chrome làm chậm hẹn giờ khi trang ở tab nền.
 - `mo_cong_cu.py` chỉ phục vụ file có trong `FILES`, `giong/`, `vieneu/`, `chu/` và `mau/`. Thêm file ở nơi khác phải khai báo vào `FILES`.
 - Khởi động không được chờ thứ gì từ mạng ngoài. `chuP` (phông chữ) chỉ được chờ khi xuất.
