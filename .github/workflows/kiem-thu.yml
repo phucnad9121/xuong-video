@@ -1,0 +1,19 @@
+name: Kiểm thử
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kiem-thu:
+    runs-on: ubuntu-latest  # máy ảo này có sẵn Google Chrome
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install playwright soundfile numpy
+      - run: python tests/kiem_thu.py

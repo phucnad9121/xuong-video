@@ -4,7 +4,6 @@
 Thả ảnh, 3 kiểu kịch bản, sửa từng cảnh, hoàn tác, 24 giọng Việt trong trình duyệt, thu âm, nhạc tự tạo, 3 kiểu chữ, xuất MP4, lưu và mở dự án.
 
 ## Chưa kiểm tra
-- `mo-cong-cu.bat` trên Windows và giọng VieNeu thật (mới thử bằng bộ giả lập).
 - Nút thu âm.
 - Chất lượng giọng khi nghe bằng tai: Dân cần nghe và ghi lại từ đọc sai.
 
