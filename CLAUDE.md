@@ -26,7 +26,7 @@ Chủ dự án: Dân, lập trình viên full-stack. Mục đích: tự làm vid
 | `giong/` | VietTiny-TTS (Apache 2.0) và onnxruntime-web 1.31.1 (MIT). Xem `NOTICE.txt` |
 | `vieneu/` | vieneu-tts-web 0.5.0 đã build (Apache 2.0), không sửa. Model không nằm trong repo. Xem `NOTICE.txt` |
 | `chu/` | Phông Be Vietnam Pro (SIL OFL), đặt trong repo để trang không phụ thuộc Google Fonts |
-| `mau/0..4.mp3` | Giọng thu sẵn cho kịch bản mẫu, đúng thứ tự cảnh |
+| `mau/v0..v4.mp3`, `mau/0..4.mp3` | Giọng thu sẵn cho kịch bản mẫu, đúng thứ tự cảnh: Hải Đăng (VieNeu) và Ngọc Huyền (giọng nhẹ) |
 | `mo_cong_cu.py`, `mo-cong-cu.bat` | Máy chủ cục bộ 127.0.0.1:8765, thêm giọng VieNeu bản gốc |
 | `tests/kiem_thu.py` | Kiểm thử đầu cuối bằng Playwright, cổng 8765 |
 | `tests/kiem_thu_hang_loat.py` | Kiểm thử hàng loạt, cổng 8766, chạy song song được với bộ trên |
@@ -41,6 +41,7 @@ Chủ dự án: Dân, lập trình viên full-stack. Mục đích: tự làm vid
 - `mix()` trộn giọng và nhạc bằng OfflineAudioContext, có nhớ kết quả theo `mixKey`.
 - Giọng: `S.voice` là `t:<mã>` (VietTiny, trong trình duyệt), `w:<tên>` (VieNeu trong trình duyệt, tải 272 MB lần đầu) hoặc `v:<tên>` (VieNeu, qua `api/doc` của máy chủ cục bộ). `speakAll()` chỉ đọc các cảnh thiếu hoặc đã đổi lời.
 - `render()` xuất bằng WebCodecs, ưu tiên H.264 và AAC.
+- `GMD` là giọng mặc định: Hải Đăng (VieNeu) trên máy tính, Ngọc Huyền giọng nhẹ trên điện thoại và máy ít bộ nhớ. Kiểm thử phải tự chọn giọng nhẹ hoặc giả lập VieNeu để không tải 272 MB.
 - Mẫu video nằm trong `MAUV`: chữ, nhạc, chuyển động và câu mở đầu theo ngành. Câu phải trung tính, không thêm thông tin sản phẩm.
 - Clip mở đầu là thẻ `<video>` nằm trong `imgs`, vẽ như ảnh. Xem trước dùng `dongBo()`, xuất dùng `tuaClip()` tua đúng khung trước khi vẽ. Tạo cảnh thì gọi `kichBan()` thay cho `script()` để giữ clip.
 - Hàng loạt: `app.js` gọi `HangLoat({...})` cuối phần khởi động. `dungMot()` tạm thay `S` bằng dữ liệu của một sản phẩm rồi trả lại, nên trong lúc dựng phần sửa bị khóa (`inert`) và không được gọi `all()`. Ảnh, giọng của mỗi video được giải phóng ngay sau khi dựng.

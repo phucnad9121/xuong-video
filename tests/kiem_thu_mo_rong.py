@@ -26,13 +26,14 @@ DOC_KHUNG = """async ds => {
 XONG = "!document.getElementById('export').disabled && /Xong|Chưa/.test(document.getElementById('xmsg').textContent)"
 
 
-async def mo(c):
+async def mo(c, giong="t:ngoc_huyen"):  # giọng nhẹ, để không phải tải model VieNeu
     t = await c.new_page()
     t.loi = []
     t.on("pageerror", lambda e: t.loi.append(str(e)))
     t.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
     await t.goto(URL)
     await t.wait_for_function("document.getElementById('lodem').textContent && document.getElementById('vstate').textContent.startsWith('Đã có giọng')", timeout=20000)
+    await t.select_option("#voice", giong)
     return t
 
 

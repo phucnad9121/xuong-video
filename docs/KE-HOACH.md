@@ -32,7 +32,7 @@ Xong khi: 20 sản phẩm chạy một lượt không treo trang.
 **Dừng ở đây.** Dân đăng khoảng 10 video và xem kết quả rồi mới quyết định làm tiếp.
 
 ## Giai đoạn 3: giọng VieNeu trong trình duyệt
-Thử https://github.com/webdev-toanpham/vieneu-tts-web (thử nghiệm, model khoảng 272 MB, cần 350–500 MB bộ nhớ). Là tùy chọn, VietTiny vẫn là mặc định. Làm thử nghiệm nhỏ trước, đo tốc độ trên máy Dân rồi mới ghép.
+Thử https://github.com/webdev-toanpham/vieneu-tts-web (thử nghiệm, model khoảng 272 MB, cần 350–500 MB bộ nhớ). Ban đầu là tùy chọn; từ 27/12/2026 Dân chọn VieNeu làm mặc định trên máy tính. Làm thử nghiệm nhỏ trước, đo tốc độ trên máy Dân rồi mới ghép.
 
 ## Giai đoạn 4: mẫu video
 Mẫu cho đồ nam, đồ công nghệ, đồ tập gym. Cho phép chèn clip tự quay làm cảnh mở đầu.

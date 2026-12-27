@@ -12,7 +12,7 @@ Tạo video sản phẩm dọc 9:16 có giọng đọc tiếng Việt ngay trong
 
 - Thả ảnh, nhập thông tin sản phẩm, tạo kịch bản theo 3 kiểu, rồi sửa từng cảnh.
 - Mẫu video cho đồ nam, đồ công nghệ, đồ tập gym. Chèn clip tự quay làm cảnh mở đầu.
-- 24 giọng đọc tiếng Việt chạy ngay trong trang, thêm 25 giọng VieNeu hay hơn nhưng chậm hơn (tải 272 MB lần đầu), hoặc tự thu âm.
+- 25 giọng VieNeu chạy ngay trong trang (tải 272 MB lần đầu), thêm 24 giọng nhẹ đọc nhanh hơn cho điện thoại và máy yếu, hoặc tự thu âm.
 - Phụ đề, nhạc nền tự tạo và nhỏ đi khi có lời.
 - Xuất MP4 720p hoặc 1080p.
 - Làm hàng loạt từ bảng CSV hoặc XLSX: ghép ảnh theo tên file, dựng lần lượt, duyệt từng video, tải một file zip kèm caption và link.
@@ -21,7 +21,7 @@ Tạo video sản phẩm dọc 9:16 có giọng đọc tiếng Việt ngay trong
 
 ## Cách hoạt động
 
-Web tĩnh viết bằng JavaScript thuần, không máy chủ, không bước build. Khung hình vẽ bằng Canvas, âm thanh trộn bằng Web Audio, giọng đọc chạy model ONNX trên WebAssembly, video nén bằng WebCodecs. Trang không gọi ra ngoài, trừ khi bạn chọn giọng VieNeu thì tải model từ Hugging Face và GitHub.
+Web tĩnh viết bằng JavaScript thuần, không máy chủ, không bước build. Khung hình vẽ bằng Canvas, âm thanh trộn bằng Web Audio, giọng đọc chạy model ONNX trên WebAssembly, video nén bằng WebCodecs. Trang chỉ gọi ra ngoài một lần để tải model giọng VieNeu từ Hugging Face và GitHub.
 
 ## Chạy trên máy
 

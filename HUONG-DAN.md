@@ -3,7 +3,7 @@
 1. Cài Python 3.10 đến 3.13 bản 64-bit, tick "Add Python to PATH". Không cần FFmpeg.
 2. Giải nén, nháy đúp `mo-cong-cu.bat`. Lần đầu cần mạng để tải thư viện, có thể lâu.
 3. Trang mở tại http://127.0.0.1:8765. Dùng Chrome hoặc Edge.
-4. Bấm "Phát" là có giọng đọc. Danh sách giọng có 24 giọng nhẹ chạy ngay, nhóm cuối là VieNeu bản gốc (lần đầu phải tải model).
+4. Bấm "Phát" là có giọng đọc. Giọng mặc định là Hải Đăng (VieNeu), lần đầu tải 272 MB rồi giữ lại trong trình duyệt. Muốn nhanh thì chọn một giọng nhẹ. Nhóm cuối là VieNeu bản gốc, chạy qua máy chủ cục bộ.
 5. Bấm "Phát" để xem, "Xuất MP4" để lấy video. Đóng cửa sổ đen để tắt.
 
 ## Làm nhiều video một lượt
@@ -20,6 +20,7 @@ Danh sách và video được giữ trong trình duyệt đến khi bấm "Xóa 
 
 - "Mẫu video" đổi kiểu chữ, nhạc, chuyển động và câu mở đầu. Chọn mẫu xong bấm "Tạo kịch bản".
 - "Chèn clip mở đầu" đặt clip tự quay vào cảnh 1, không lấy tiếng. Chỉnh "Lấy clip từ giây" và "Số giây" nếu cần. Clip nên là MP4 (H.264), dưới 100 MB. iPhone: chọn Cài đặt > Camera > Định dạng > Tương thích nhất.
+- Trong bảng hàng loạt, ghi giọng là `Hải Đăng (VieNeu)` hoặc `Hải Đăng` (giọng nhẹ). Để trống thì lấy giọng đang chọn trên trang.
 - Làm hàng loạt thì ghi vào cột "mẫu video" và "clip mở đầu".
 
 ## Theo dõi kết quả

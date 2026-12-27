@@ -44,6 +44,7 @@ async def mo(b, res="720"):
     await t.goto(URL)
     await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
     await t.select_option("#res", res)
+    await t.select_option("#voice", "t:ngoc_huyen")  # giọng nhẹ, để không phải tải model VieNeu
     return t
 
 

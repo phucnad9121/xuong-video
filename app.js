@@ -57,8 +57,10 @@ function script(p,keys){
   return a;
 }
 const kichBan=(p,keys)=>{const a=script(p,keys);if(imgs.has(p.clip))Object.assign(a[0],{img:p.clip,motion:'none',dur:p.clipGiay});return Object.assign(S,{kb:p.tpl,km:p.mauv}),a}; // kb, km: kiểu và mẫu đã dùng, cho bảng theo dõi
+// Giọng mặc định: VieNeu. Điện thoại, máy ít bộ nhớ hoặc đang bật tiết kiệm dữ liệu thì dùng giọng nhẹ, vì VieNeu phải tải 272 MB
+const GMD=/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)||navigator.deviceMemory<4||navigator.connection?.saveData?'t:ngoc_huyen':'w:Hải Đăng';
 const first=()=>{const p={name:'áo sơ mi trắng đi làm',price:'320.000đ',sizes:'S đến XXL',points:'Cổ đứng, cài kín cúc\nTay dài, có thể xắn lên\nCó hai màu trắng và xanh navy',tpl:'ask'};
-  return{...p,scenes:script(p,['mau-full','mau-neck','mau-cuff','mau-duo']),pics:[],music:'bright',mkey:'',mauv:'',kb:'ask',km:'',clip:'',clipGiay:0,vol:35,look:'pop',tag:'VIDEO MẪU',voice:'t:ngoc_huyen',auto:true,res:'1080'}};
+  return{...p,scenes:script(p,['mau-full','mau-neck','mau-cuff','mau-duo']),pics:[],music:'bright',mkey:'',mauv:'',kb:'ask',km:'',clip:'',clipGiay:0,vol:35,look:'pop',tag:'VIDEO MẪU',voice:GMD,auto:true,res:'1080'}};
 
 /* ---------- thời gian ---------- */
 const alen=s=>auds.get(s.voice)?.duration||0;
@@ -255,18 +257,18 @@ $('rec').onclick=async()=>{
 const local=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const stale=s=>s.vsrc=='ai'&&(s.vtext!=s.line||s.vby!=S.voice),need=s=>!s.mute&&s.line.trim()&&(!s.voice||stale(s));
 const grp=(name,list)=>{const g=document.createElement('optgroup');g.label=name;g.append(...list.map(([v,t])=>new Option(t,v)));return g};
-$('voice').append(...VN.t.map(([n,l])=>grp(n,l.map(([v,t])=>['t:'+v,t]))));
+$('voice').append(...VN.t.map(([n,l])=>grp('Giọng nhẹ, '+n.replace('Miền','miền'),l.map(([v,t])=>['t:'+v,t]))));
 const TEN_W=['Ngọc Huyền','Mai Anh','Trúc Ly','Ngọc Linh','Đoan Trang','Quỳnh Anh','Hải Đăng','Thiện Minh','Adam bựa','Minh Đức','Phạm Tuyên','Xuân Vĩnh','Thanh Bình','Quốc Tuấn','Thiền Tâm Đức','Ngọc Trân','Quang Sơn','Thùy Dung','Mỹ Duyên','Thục Đoan','Kim Thanh','Thái Sơn','Minh Triết','Đức Trí','Adam'];
-$('voice').append(grp('VieNeu trong trình duyệt: hay hơn, chậm hơn, lần đầu tải 272 MB',TEN_W.map(v=>['w:'+v,v+' (VieNeu)'])));
+$('voice').prepend(grp('VieNeu: hay hơn, chậm hơn, lần đầu tải 272 MB',TEN_W.map(v=>['w:'+v,v+' (VieNeu)'])));
 let vnP=null;
 const vnWeb=()=>vnP||=(async()=>{ // VieNeu-TTS chạy trong trang, model tải từ Hugging Face và GitHub rồi giữ trong bộ nhớ đệm
   const M=await import(new URL('vieneu/index.js',document.baseURI).href),loi=M.supportIssue();if(loi)throw Error(loi=='too-small'?'máy này không đủ bộ nhớ cho giọng VieNeu':'trình duyệt này không chạy được giọng VieNeu');
   const cu=['vmsg','xmsg','lomsg'].map(i=>[$(i),$(i).textContent]); // báo tiến độ ở cả ba chỗ, tải xong thì trả lại chữ cũ
   const t=new M.VieneuTTS({prefillWorker:false,onProgress:({loaded,total})=>{for(const[e]of cu)e.textContent=`Đang tải giọng VieNeu ${Math.round(loaded/total*100)}%. Chỉ tải một lần.`}});
   try{await t.load()}catch(e){t.dispose();throw e}finally{for(const[e,chu]of cu)if(e.textContent.startsWith('Đang tải giọng VieNeu'))e.textContent=chu}return{M,t};
-})().catch(e=>{vnP=null;throw e});
+})().catch(e=>{vnP=null;throw Error((/fetch|network|import/i.test(e.message)?'không tải được giọng VieNeu, hãy kiểm tra mạng':e.message)+'. Có thể chọn một giọng nhẹ trong danh sách giọng.')});
 $('voice').addEventListener('change',()=>{if(!busy&&vnP&&S.voice[0]!='w'){vnP.then(x=>x.t.dispose()).catch(()=>{});vnP=null}}); // đổi sang giọng nhẹ thì trả lại khoảng 350 MB bộ nhớ
-if(local)fetch('api/giong').then(r=>r.json()).then(d=>{$('voice').append(grp('VieNeu bản gốc, đọc hay hơn nhưng chậm hơn',d.giong.map(v=>['v:'+v,v])));$('voice').value=S.voice;$('vnote').textContent='Nhóm cuối danh sách là VieNeu bản gốc, chạy trên máy này. Lần đầu phải tải model.'}).catch(()=>{});
+if(local)fetch('api/giong').then(r=>r.json()).then(d=>{$('voice').append(grp('VieNeu bản gốc, chạy qua máy chủ cục bộ',d.giong.map(v=>['v:'+v,v])));$('voice').value=S.voice;$('vnote').textContent='Nhóm cuối danh sách là VieNeu bản gốc, chạy trên máy này. Lần đầu phải tải model.'}).catch(()=>{});
 let tinyP=null;
 const tiny=()=>tinyP||=(async()=>{ // VietTiny-TTS chạy ngay trong trang, model nằm cùng trang
   const base=new URL('giong/',document.baseURI).href,[ort,T,G]=await Promise.all([import(base+'ort.wasm.min.mjs'),import(base+'tts.js'),import(base+'g2p.js')]);
@@ -349,20 +351,21 @@ const used=()=>[...new Set([...S.pics,S.mkey,S.clip,...S.scenes.flatMap(s=>[s.im
 $('savep').onclick=async()=>{const o={};for(const k of used()){const{kind,blob}=blobs.get(k);o[k]={kind,data:await b64(blob)}}give2(slug()+'.json',new Blob([JSON.stringify({v:1,S,files:o})],{type:'application/json'})).catch(()=>$('xmsg').textContent='Chưa lưu được dự án.')};
 $('openp').onclick=()=>$('projfile').click();
 const good=x=>x&&Array.isArray(x.scenes)&&x.scenes.length?{...first(),...x,pics:Array.isArray(x.pics)?x.pics:[],scenes:x.scenes.map(s=>mk(s))}:null;
-$('projfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),n=good(d.S);if(!n)throw 0;if(!/^[tw]:/.test(n.voice)&&!(local&&/^v:/.test(n.voice)))n.voice='t:ngoc_huyen';for(const[k,x]of Object.entries(d.files||{})){const[h,q]=x.data.split(','),y=atob(q);await put(x.kind,new Blob([Uint8Array.from(y,c=>c.charCodeAt(0))],{type:h.slice(5).split(';')[0]}),k)}pause();mark(1);S=n;cur=0;T=.6;all()}catch{$('imgnote').textContent='File này không phải dự án của Xưởng video.'}};
+$('projfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),n=good(d.S);if(!n)throw 0;if(!/^[tw]:/.test(n.voice)&&!(local&&/^v:/.test(n.voice)))n.voice=GMD;for(const[k,x]of Object.entries(d.files||{})){const[h,q]=x.data.split(','),y=atob(q);await put(x.kind,new Blob([Uint8Array.from(y,c=>c.charCodeAt(0))],{type:h.slice(5).split(';')[0]}),k)}pause();mark(1);S=n;cur=0;T=.6;all()}catch{$('imgnote').textContent='File này không phải dự án của Xưởng video.'}};
 
 /* ---------- khởi động ---------- */
 const chuP=Promise.race([Promise.all([400,600,800].map(w=>document.fonts.load(w+' 60px "Be Vietnam Pro"','Áo sơ mi đẹp ưởng ệ'))).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]); // không để phông chặn khởi động, nhưng chờ phông trước khi xuất
 async function sampleVoice(){ // giọng thu sẵn cho kịch bản mẫu
-  const want=first().scenes.map(s=>s.line);await Promise.all(want.map(async(t,i)=>{if(!auds.has('mau-g'+i))try{const r=await fetch(`mau/${i}.mp3`);if(r.ok)auds.set('mau-g'+i,await new OfflineAudioContext(1,1,RATE).decodeAudioData(await r.arrayBuffer()))}catch{}}));
-  for(const s of S.scenes){const i=want.indexOf(s.line);if(i>=0&&!s.voice&&!s.mute&&auds.has('mau-g'+i)&&S.voice=='t:ngoc_huyen')Object.assign(s,{voice:'mau-g'+i,vtext:s.line,vsrc:'ai',vby:S.voice})}
+  const lo={'t:ngoc_huyen':['mau-g',''],'w:Hải Đăng':['mau-v','v']}[S.voice];if(!lo)return;
+  const want=first().scenes.map(s=>s.line);await Promise.all(want.map(async(t,i)=>{if(!auds.has(lo[0]+i))try{const r=await fetch(`mau/${lo[1]}${i}.mp3`);if(r.ok)auds.set(lo[0]+i,await new OfflineAudioContext(1,1,RATE).decodeAudioData(await r.arrayBuffer()))}catch{}}));
+  for(const s of S.scenes){const i=want.indexOf(s.line);if(i>=0&&!s.voice&&!s.mute&&auds.has(lo[0]+i))Object.assign(s,{voice:lo[0]+i,vtext:s.line,vsrc:'ai',vby:S.voice})}
 }
 S=first();T=.9;all();
 (async()=>{
   const old=good(await idb('readonly',o=>o.get('state')));
   if(old){const ks=new Set([...old.pics,old.mkey,old.clip,...old.scenes.flatMap(s=>[s.img,s.voice])]);
     for(const k of ks){if(!k||k.startsWith('mau-'))continue;const x=await idb('readonly',o=>o.get('b-'+k));if(x)try{await nap(x.kind,x.blob,k);blobs.set(k,x)}catch{}}
-    if(!undo.length){old.pics=old.pics.filter(k=>imgs.has(k));if(!imgs.has(old.clip))old.clip='';old.scenes.forEach(s=>{if(!imgs.has(s.img))s.img='mau-full';if(!auds.has(s.voice))s.voice=''});if(!/^[tvw]:/.test(old.voice))old.voice='t:ngoc_huyen';if(!local&&old.voice[0]=='v')old.voice='t:ngoc_huyen';S=old}}
+    if(!undo.length){old.pics=old.pics.filter(k=>imgs.has(k));if(!imgs.has(old.clip))old.clip='';old.scenes.forEach(s=>{if(!imgs.has(s.img))s.img='mau-full';if(!auds.has(s.voice))s.voice=''});if(!/^[tvw]:/.test(old.voice))old.voice=GMD;if(!local&&old.voice[0]=='v')old.voice=GMD;S=old}}
   await sampleVoice();T=Math.min(T,total()-.001);all();
   chuP.then(show);
   const khoaSua=b=>document.querySelectorAll('.stage,.work>.part:not(#lo)').forEach(p=>p.inert=b);

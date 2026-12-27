@@ -66,7 +66,7 @@ function timAnh(ten, kho) { // kho: Map đường dẫn đã chuẩn hóa -> Fil
 /* ---------- giao diện và hàng chờ ---------- */
 const TT = { cho: 'Chờ', dang: 'Đang dựng', duyet: 'Chờ duyệt', dat: 'Đạt', loi: 'Lỗi' };
 const MAU = '\ufefftên,giá,size,điểm nổi bật,tên file ảnh,link,kiểu kịch bản,giọng,mẫu video,clip mở đầu\r\n' +
-  'áo thun mẫu,150000,S đến XL,Cổ tròn; Tay ngắn; Có ba màu,ao-thun-1.jpg; ao-thun-2.jpg,https://example.com/ao-thun,Đặt câu hỏi,Ngọc Huyền,Đồ nam,\r\n' +
+  'áo thun mẫu,150000,S đến XL,Cổ tròn; Tay ngắn; Có ba màu,ao-thun-1.jpg; ao-thun-2.jpg,https://example.com/ao-thun,Đặt câu hỏi,Mai Anh (VieNeu),Đồ nam,\r\n' +
   'quần short mẫu,199k,M đến XXL,Hai túi hai bên; Lưng thun,quan-short.jpg,https://example.com/quan-short,Nhìn kỹ,Hải Đăng,Đồ tập gym,quan-short.mp4\r\n' +
   'balo mẫu,"1.250.000đ",,Có ngăn laptop; Hai ngăn bên hông,balo.png,https://example.com/balo,Những điều cần xem,,,\r\n';
 
