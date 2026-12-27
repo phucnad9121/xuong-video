@@ -93,7 +93,7 @@ function text(g,t,o){ // o: size,y,max,fill,hl,stroke,box,alpha,scale
     g.fillStyle=q.hl?o.hl:o.fill;g.fillText(q.w,x,y);x+=q.l+sp}});
   g.restore();
 }
-const LOOK={pop:{t:{fill:'#ffdc00',hl:'#fff',stroke:'#000'},s:{fill:'#fff',hl:'#ffdc00',stroke:'#000'}},clean:{t:{fill:'#fff',hl:'#ffd9cf',shade:1},s:{fill:'#fff',hl:'#ffc2b3',shade:1}},navy:{t:{fill:'#fff',hl:'#ffd166',box:'#17264a'},s:{fill:'#fff',hl:'#ffd166',shade:1}},neon:{t:{fill:'#5ef0ff',hl:'#fff',box:'#0b1220'},s:{fill:'#fff',hl:'#5ef0ff',box:'#0b1220cc',size:58}},power:{t:{fill:'#fff',hl:'#ffdc00',stroke:'#c2410c'},s:{fill:'#fff',hl:'#ff6b2c',stroke:'#000'}},card:{t:{fill:'#17132b',hl:'#d9341a',box:'#fff'},s:{fill:'#17132b',hl:'#d9341a',box:'#fff'}}};
+const LOOK={pop:{t:{fill:'#ffdc00',hl:'#fff',stroke:'#000'},s:{fill:'#fff',hl:'#ffdc00',stroke:'#000'}},clean:{t:{fill:'#fff',hl:'#ffd9cf',shade:1},s:{fill:'#fff',hl:'#ffc2b3',shade:1}},navy:{t:{fill:'#fff',hl:'#ffd166',box:'#17264a'},s:{fill:'#fff',hl:'#ffd166',box:'#17264acc',size:58}},neon:{t:{fill:'#5ef0ff',hl:'#fff',box:'#0b1220'},s:{fill:'#fff',hl:'#5ef0ff',box:'#0b1220cc',size:58}},power:{t:{fill:'#fff',hl:'#ffdc00',stroke:'#c2410c'},s:{fill:'#fff',hl:'#ff6b2c',stroke:'#000'}},card:{t:{fill:'#17132b',hl:'#d9341a',box:'#fff'},s:{fill:'#17132b',hl:'#d9341a',box:'#fff'}}};
 function groups(t){ // chia phụ đề thành cụm ngắn chạy theo lời đọc
   if(t.includes('**')||t.includes('|'))return t.split('|').map(x=>x.trim()).filter(Boolean);
   const o=[];let b='';for(const w of t.split(/\s+/)){if(b&&(b+' '+w).length>26){o.push(b);b=w}else b=b?b+' '+w:w;if(/[.?!,:]$/.test(w)&&b.length>10){o.push(b);b=''}}if(b)o.push(b);return o;

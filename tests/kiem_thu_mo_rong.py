@@ -89,6 +89,11 @@ async def thu_mau(c):
         await t.select_option("#mauv", m); await t.click("#gen")
         l = await t.input_value("#line"); cau.add(l)
         dung(l.startswith(dau) and "áo sơ mi trắng đi làm" in l and await t.input_value("#look") == chu, f"mẫu {m}: đổi câu mở đầu và kiểu chữ")
+        # Cảnh 2 là áo trắng: quanh phụ đề phải có đủ điểm tối để đọc được chữ trắng
+        await t.click("#strip button:nth-child(2)"); await t.wait_for_timeout(200)
+        toi = await t.evaluate("(()=>{const d=document.getElementById('cv').getContext('2d').getImageData(150,655,240,60).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<330)n++;return n/(d.length/4)})()")
+        dung(toi > .12, f"mẫu {m}: phụ đề đọc được trên áo trắng (điểm tối {toi:.0%})")
+        await t.click("#strip button:nth-child(1)")
     for k in ("look", "list"):
         await t.select_option("#tpl", k); await t.click("#gen"); cau.add(await t.input_value("#line"))
     dung(len(cau) == 5, "mỗi kiểu kịch bản có câu mở đầu riêng")
