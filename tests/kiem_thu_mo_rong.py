@@ -191,6 +191,18 @@ async def thu_phu_de(c):
     dau = next(i for i, w in enumerate(to) if w)
     dung(dau > 3 and all(not w for w in to[:dau]), f"phụ đề: chưa tô khi còn đọc 'Điều thứ nhất' (từ đầu ở bước {dau})")
     dung(all(len(w.split()) <= 1 for w in to), "phụ đề: mỗi lúc chỉ tô một từ")
+    await t.select_option("#res", "720"); await t.click("#export"); await t.wait_for_function(XONG, timeout=60000)
+    async with t.expect_download() as tv:
+        await t.click("#dlsrt")
+    srt = Path(await (await tv.value).path()).read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+    khoi = [k.split("\n") for k in srt.strip().split("\n\n")]
+    import re
+    giay = lambda x: int(x[:2]) * 3600 + int(x[3:5]) * 60 + int(x[6:8]) + int(x[9:]) / 1000
+    moc = [tuple(map(giay, k[1].split(" --> "))) for k in khoi]
+    dung(all(k[0] == str(i + 1) and re.fullmatch(r"\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}", k[1]) for i, k in enumerate(khoi)), "srt: đúng định dạng, đánh số liên tục")
+    dung(all(a < b for a, b in moc) and all(moc[i][1] <= moc[i + 1][0] + 1e-3 for i in range(len(moc) - 1)), "srt: mốc tăng dần, không chồng nhau")
+    dung(khoi[0][2] == "vải mát mịn," and moc[0][0] > 0.1, f"srt: dòng đầu là cụm đầu của cảnh 1 ({khoi[0][2:]})")
+    dung(not any("**" in x or "|" in x for k in khoi for x in k[2:]), "srt: bỏ dấu tô màu và ngắt dòng")
     await t.select_option("#chay", "cum")
     kq2 = await t.evaluate(QUET)
     dung(kq2 and not any(x[1] for x in kq2) and any(x[0] for x in kq2), "phụ đề: chọn hiện từng cụm thì không tô từ")

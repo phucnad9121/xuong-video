@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),FPS=30,LEAD=.15,XF=.3,RATE=48000;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const blobs=new Map(),imgs=new Map(),auds=new Map(),blurs=new Map(); // key -> dữ liệu nặng, S chỉ giữ key
 let lo=null,td=null; // phần làm hàng loạt (hang-loat.js) và theo dõi (theo-doi.js)
-let S,cur=0,T=0,playing=null,undo=[],busy=false,stopFlag=false,lastBlob=null,lastInfo=null,recorder=null;
+let S,cur=0,T=0,playing=null,undo=[],busy=false,stopFlag=false,lastBlob=null,lastInfo=null,lastSrt='',recorder=null;
 const FONT='"Be Vietnam Pro",system-ui,sans-serif';
 
 /* ---------- hình minh họa, dùng khi chưa có ảnh ---------- */
@@ -109,6 +109,13 @@ function moc(s){ // vị trí bắt đầu của từng từ phụ đề, tính 
   let j=-1;if(p.length&&s.sub)for(let i=0;i+p.length<=l.length&&j<0;i++)if(p.every((w,k)=>w==l[i+k]))j=i; // phụ đề nằm trong lời đọc thì lấy đúng chỗ đó
   const W=j<0?a.flat():L,c=[0];for(const w of W)c.push(c.at(-1)+nang(w));const o=j<0?0:j,b=a.flat().map((_,i)=>c[o+i]/c.at(-1));
   return(mocNho=[k,{a,b}])[1];
+}
+function srt(){ // phụ đề rời dạng SRT, mỗi cụm một dòng, cùng mốc thời gian với phụ đề vẽ trên video
+  const f=x=>{const m=Math.round(x*1000),z=(n,k=2)=>String(n).padStart(k,'0');return`${z(Math.floor(m/36e5))}:${z(Math.floor(m/6e4)%60)}:${z(Math.floor(m/1e3)%60)},${z(m%1e3,3)}`},o=[];
+  for(const{s,t,d}of plan()){const x=s.sub||s.line;if(!x.trim())continue;const{a,b}=moc(s),g=groups(x),V=alen(s)||d-LEAD-.3;let n=0;
+    const bd=a.map((w,i)=>{const v=i?t+LEAD+b[n]*V:t+LEAD;n+=w.length;return v});
+    g.forEach((c,i)=>{const chu=c.replace(/\*\*/g,'').replace(/\s*\|\s*/g,' ').trim();if(chu)o.push(`${o.length+1}\n${f(bd[i])} --> ${f(Math.min(bd[i+1]??t+d,t+d))}\n${chu}\n`)})}
+  return o.join('\n');
 }
 function words2(g,s,e,d){
   const L=LOOK[S.look],k=Math.min(1,e/.18);
@@ -339,7 +346,7 @@ async function render(bao=p=>{$('bar').value=p;$('xmsg').textContent=`Đang dự
 $('export').onclick=async()=>{
   pause();if(S.auto)try{$('xmsg').textContent='Đang tạo giọng đọc.';await speakAll(false,(i,n)=>$('xmsg').textContent=`Đang tạo giọng đọc, cảnh ${i}/${n}.`)}catch(e){$('xmsg').textContent='Chưa tạo được giọng: '+e.message+' Tắt mục tự đọc nếu muốn xuất không giọng.';return}
   stopFlag=false;lock(true);$('bar').hidden=$('stop').hidden=false;$('out').hidden=true;document.querySelector('.work').querySelectorAll('.part').forEach((p,i)=>{if(i<4&&p.id!='out')p.inert=true});
-  try{const r=await render();lastBlob=r.blob;lastInfo=thongTin();const v=$('res-v');URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(r.blob);$('out').hidden=false;$('xmsg').textContent=`Xong: ${total().toFixed(1)} giây, ${(r.blob.size/1048576).toFixed(1)} MB.`+(r.odd?' Trình duyệt này không có bộ nén H.264/AAC, video có thể không đăng được. Hãy xuất lại bằng Chrome trên Windows hoặc macOS.':'')}
+  try{const r=await render();lastBlob=r.blob;lastInfo=thongTin();lastSrt=srt();const v=$('res-v');URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(r.blob);$('out').hidden=false;$('xmsg').textContent=`Xong: ${total().toFixed(1)} giây, ${(r.blob.size/1048576).toFixed(1)} MB.`+(r.odd?' Trình duyệt này không có bộ nén H.264/AAC, video có thể không đăng được. Hãy xuất lại bằng Chrome trên Windows hoặc macOS.':'')}
   catch(e){$('xmsg').textContent=e.message=='stop'?'Đã dừng xuất video.':'Chưa xuất được: '+e.message}
   lock(false);$('bar').hidden=$('stop').hidden=true;document.querySelectorAll('.part').forEach(p=>p.inert=false)};
 $('stop').onclick=()=>stopFlag=true;
@@ -351,7 +358,7 @@ async function dungMot(p,files,clip,bao){ // dựng một video hàng loạt: t�
     if(clip){const k=uid();ks.push(k);try{imgs.set(k,await moClip(clip))}catch{throw Error(`không đọc được clip ${clip.name}, hãy dùng MP4 (H.264)`)}S.clip=k;S.clipGiay=+Math.min(8,imgs.get(k).duration).toFixed(1)}
     S.scenes=kichBan(S,S.pics);
     if(S.auto)for(const[i,s]of S.scenes.entries()){if(stopFlag)throw Error('stop');bao(`(giọng ${i+1}/${S.scenes.length})`);await nghi();const k=uid(),b=await say(s.line,S.voice);auds.set(k,await new OfflineAudioContext(1,1,RATE).decodeAudioData(await b.arrayBuffer()));ks.push(k);Object.assign(s,{voice:k,vtext:s.line,vdoc:doc(s.line),vsrc:'ai',vby:S.voice})}
-    return{...await render(x=>bao(Math.round(x*100)+'%')),thongTin:thongTin()};
+    return{...await render(x=>bao(Math.round(x*100)+'%')),thongTin:thongTin(),srt:srt()};
   }finally{S=cu;for(const k of ks){imgs.get(k)?.close?.();imgs.delete(k);blurs.delete(k);auds.delete(k)}mixKey='';mixBuf=null}
 }
 const nhan=(id,v)=>[...$(id).options].find(o=>o.value==v)?.text||'';
@@ -363,6 +370,7 @@ async function give2(name,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
 }
 $('dl').onclick=()=>give2(slug()+'.mp4',lastBlob).then(()=>td?.them([{...lastInfo,ma:'v-'+lastInfo.luc}])).catch(()=>$('xmsg').textContent='Chưa tải được file. Bạn có thể bấm chuột phải vào video rồi chọn lưu.');
+$('dlsrt').onclick=()=>give2(slug()+'.srt',new Blob(['\ufeff'+lastSrt.replace(/\n/g,'\r\n')],{type:'application/x-subrip'})).then(()=>$('xmsg').textContent='Đã tải phụ đề .srt, tải lên cùng video ở mục phụ đề của nền tảng.').catch(()=>$('xmsg').textContent='Chưa tải được file phụ đề.');
 const caption=p=>[p.name.charAt(0).toUpperCase()+p.name.slice(1)+(p.price?' - '+p.price:''),...p.points.split('\n').filter(Boolean).map(x=>'• '+x),p.sizes&&'Size: '+p.sizes,p.link&&'Link: '+p.link,'Bài viết có link tiếp thị liên kết.'].filter(Boolean).join('\n');
 $('cap').onclick=async()=>{const t=caption({...S,link:''});try{await navigator.clipboard.writeText(t);$('xmsg').textContent='Đã chép caption.'}catch{$('xmsg').textContent=t}};
 

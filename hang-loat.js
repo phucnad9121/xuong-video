@@ -166,7 +166,7 @@ window.HangLoat = async function (x) {
         bao(`Đang dựng "${it.name}". Giữ trang này mở.`);
         try {
           const kq = await x.dungMot(it, it.file.map(d => kho.get(d)), it.fclip && kho.get(it.fclip), t => { it.tien = t; ve(it); });
-          it.blob = kq.blob; it.odd = kq.odd; it.kq = kq.thongTin; it.tt = 'duyet'; xong++;
+          it.blob = kq.blob; it.srt = kq.srt; it.odd = kq.odd; it.kq = kq.thongTin; it.tt = 'duyet'; xong++;
           // Đọc lại từ IndexedDB để video nằm trên đĩa thay vì trong bộ nhớ
           await idb('readwrite', o => o.put(kq.blob, 'lo-v-' + it.id));
           const dia = await idb('readonly', o => o.get('lo-v-' + it.id));
@@ -215,8 +215,8 @@ window.HangLoat = async function (x) {
   $('lotai').onclick = async () => {
     $('lotai').disabled = true; bao('Đang gom video.');
     try {
-      const dat = ds.filter(it => it.tt == 'dat'), f = dat.flatMap(it => [{ ten: ten(it) + '.mp4', blob: it.blob }, { ten: ten(it) + '.txt', blob: new Blob(['\ufeff' + capt(it).replace(/\n/g, '\r\n')]) }]);
-      await x.taiVe('video-da-duyet.zip', await ghiZip(f)); theoDoi(dat); bao(`Đã gom ${dat.length} video kèm caption và link vào một file zip, và ghi vào bảng theo dõi.`);
+      const dat = ds.filter(it => it.tt == 'dat'), f = dat.flatMap(it => [{ ten: ten(it) + '.mp4', blob: it.blob }, { ten: ten(it) + '.txt', blob: new Blob(['\ufeff' + capt(it).replace(/\n/g, '\r\n')]) }, ...(it.srt ? [{ ten: ten(it) + '.srt', blob: new Blob(['\ufeff' + it.srt.replace(/\n/g, '\r\n')]) }] : [])]);
+      await x.taiVe('video-da-duyet.zip', await ghiZip(f)); theoDoi(dat); bao(`Đã gom ${dat.length} video kèm caption, link và phụ đề .srt vào một file zip, và ghi vào bảng theo dõi.`);
     } catch (e) { bao('Chưa tải được: ' + e.message); }
     veChung();
   };

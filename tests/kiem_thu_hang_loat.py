@@ -125,7 +125,9 @@ async def thu_dung(b, tam):
     async with t.expect_download() as tv:
         await t.click("#lotai")
     with zipfile.ZipFile(await (await tv.value).path()) as z:
-        dung(z.testzip() is None and z.namelist() == ["02-ao-mot.mp4", "02-ao-mot.txt"], "file zip đúng, chỉ có video đã duyệt")
+        dung(z.testzip() is None and z.namelist() == ["02-ao-mot.mp4", "02-ao-mot.txt", "02-ao-mot.srt"], "file zip đúng, chỉ có video đã duyệt")
+        srt = z.read("02-ao-mot.srt").decode("utf-8-sig")
+        dung(srt.startswith("1\r\n00:00:00,") and " --> " in srt, f"zip có phụ đề .srt ({srt[:40]!r})")
         dung(z.read("02-ao-mot.mp4")[4:8] == b"ftyp" and "https://e.com/1" in z.read("02-ao-mot.txt").decode("utf-8-sig"), "zip có MP4 và caption kèm link")
     await t.click("#losua")
     await t.wait_for_function("document.getElementById('name').value=='Áo ba'", timeout=5000)
