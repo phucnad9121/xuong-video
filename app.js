@@ -60,7 +60,7 @@ const kichBan=(p,keys)=>{const a=script(p,keys);if(imgs.has(p.clip))Object.assig
 // Giọng mặc định: VieNeu. Điện thoại, máy ít bộ nhớ hoặc đang bật tiết kiệm dữ liệu thì dùng giọng nhẹ, vì VieNeu phải tải 272 MB
 const GMD=/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)||navigator.deviceMemory<4||navigator.connection?.saveData?'t:ngoc_huyen':'w:Hải Đăng';
 const first=()=>{const p={name:'áo sơ mi trắng đi làm',price:'320.000đ',sizes:'S đến XXL',points:'Cổ đứng, cài kín cúc\nTay dài, có thể xắn lên\nCó hai màu trắng và xanh navy',tpl:'ask'};
-  return{...p,scenes:script(p,['mau-full','mau-neck','mau-cuff','mau-duo']),pics:[],music:'bright',mkey:'',mauv:'',kb:'ask',km:'',clip:'',clipGiay:0,vol:35,look:'pop',tag:'VIDEO MẪU',voice:GMD,auto:true,res:'1080'}};
+  return{...p,scenes:script(p,['mau-full','mau-neck','mau-cuff','mau-duo']),pics:[],music:'bright',mkey:'',mauv:'',kb:'ask',km:'',clip:'',clipGiay:0,vol:35,look:'pop',chay:'tu',tag:'VIDEO MẪU',voice:GMD,auto:true,res:'1080'}};
 
 /* ---------- thời gian ---------- */
 const alen=s=>auds.get(s.voice)?.duration||0;
@@ -82,17 +82,18 @@ function picture(g,s,p){
   const k=Math.min(1000/w,1240/h)*(1+(z-1)*.5),a=w*k,c=h*k;g.save();g.shadowColor='#0008';g.shadowBlur=50;g.shadowOffsetY=20;g.drawImage(im,540-a/2,900-c/2,a,c);g.restore();
 }
 const words=t=>{let hl=false;const o=[];t.split(/(\*\*)/).forEach(x=>{if(x=='**')hl=!hl;else x.split(/(\||\s+)/).forEach(w=>{if(w=='|')o.push({br:1});else if(w.trim())o.push({w,hl})})});return o};
-function text(g,t,o){ // o: size,y,max,fill,hl,stroke,box,alpha,scale
+function text(g,t,o){ // o: size,y,max,fill,hl,stroke,box,alpha,scale, cur: số thứ tự từ đang đọc
   g.save();g.globalAlpha*=o.alpha??1;g.font=`800 ${o.size}px ${FONT}`;g.textBaseline='middle';g.lineJoin='round';
   const sp=g.measureText(' ').width,rows=[[]];let w=0;
-  for(const x of words(t)){if(x.br){rows.push([]);w=0;continue}x.l=g.measureText(x.w).width;if(w&&w+sp+x.l>o.max){rows.push([]);w=0}rows.at(-1).push(x);w+=(w?sp:0)+x.l}
+  let n=0;for(const x of words(t)){if(!x.br)x.n=n++;if(x.br){rows.push([]);w=0;continue}x.l=g.measureText(x.w).width;if(w&&w+sp+x.l>o.max){rows.push([]);w=0}rows.at(-1).push(x);w+=(w?sp:0)+x.l}
   const lh=o.size*1.28,H=rows.length*lh;g.translate(540,o.y);g.scale(o.scale||1,o.scale||1);
   const width=r=>r.reduce((a,x)=>a+x.l,0)+sp*(r.length-1);
   if(o.box){const W=Math.max(...rows.map(width))+70;g.fillStyle=o.box;g.beginPath();g.roundRect(-W/2,-H/2-20,W,H+40,22);g.fill()}
   rows.forEach((r,i)=>{let x=-width(r)/2;const y=-H/2+lh*(i+.5);for(const q of r){
+    const dang=q.n===o.cur;if(dang){g.save();g.translate(x+q.l/2,y);g.scale(1.1,1.1);g.translate(-x-q.l/2,-y)}
     if(o.stroke){g.strokeStyle=o.stroke;g.lineWidth=o.size*.2;g.strokeText(q.w,x,y)}
     if(o.shade){g.shadowColor='#000c';g.shadowBlur=o.size*.3;g.shadowOffsetY=4}
-    g.fillStyle=q.hl?o.hl:o.fill;g.fillText(q.w,x,y);x+=q.l+sp}});
+    g.fillStyle=q.hl||dang?o.hl:o.fill;g.fillText(q.w,x,y);if(dang)g.restore();x+=q.l+sp}});
   g.restore();
 }
 const LOOK={pop:{t:{fill:'#ffdc00',hl:'#fff',stroke:'#000'},s:{fill:'#fff',hl:'#ffdc00',stroke:'#000'}},clean:{t:{fill:'#fff',hl:'#ffd9cf',shade:1},s:{fill:'#fff',hl:'#ffc2b3',shade:1}},navy:{t:{fill:'#fff',hl:'#ffd166',box:'#17264a'},s:{fill:'#fff',hl:'#ffd166',box:'#17264acc',size:58}},neon:{t:{fill:'#5ef0ff',hl:'#fff',box:'#0b1220'},s:{fill:'#fff',hl:'#5ef0ff',box:'#0b1220cc',size:58}},power:{t:{fill:'#fff',hl:'#ffdc00',stroke:'#c2410c'},s:{fill:'#fff',hl:'#ff6b2c',stroke:'#000'}},card:{t:{fill:'#17132b',hl:'#d9341a',box:'#fff'},s:{fill:'#17132b',hl:'#d9341a',box:'#fff'}}};
@@ -100,11 +101,22 @@ function groups(t){ // chia phụ đề thành cụm ngắn chạy theo lời đ
   if(t.includes('**')||t.includes('|'))return t.split('|').map(x=>x.trim()).filter(Boolean);
   const o=[];let b='';for(const w of t.split(/\s+/)){if(b&&(b+' '+w).length>26){o.push(b);b=w}else b=b?b+' '+w:w;if(/[.?!,:]$/.test(w)&&b.length>10){o.push(b);b=''}}if(b)o.push(b);return o;
 }
+const chuan=w=>w.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),nang=w=>chuan(w).length+2; // từ dài đọc lâu hơn, đoán theo số chữ cái
+let mocNho=['',null];
+function moc(s){ // vị trí bắt đầu của từng từ phụ đề, tính theo phần của lời đọc (0..1)
+  const t=s.sub||s.line,k=t+'\n'+s.line;if(mocNho[0]==k)return mocNho[1];
+  const a=groups(t).map(x=>words(x).filter(w=>!w.br).map(w=>w.w)),p=a.flat().map(chuan),L=s.line.split(/\s+/).filter(chuan),l=L.map(chuan);
+  let j=-1;if(p.length&&s.sub)for(let i=0;i+p.length<=l.length&&j<0;i++)if(p.every((w,k)=>w==l[i+k]))j=i; // phụ đề nằm trong lời đọc thì lấy đúng chỗ đó
+  const W=j<0?a.flat():L,c=[0];for(const w of W)c.push(c.at(-1)+nang(w));const o=j<0?0:j,b=a.flat().map((_,i)=>c[o+i]/c.at(-1));
+  return(mocNho=[k,{a,b}])[1];
+}
 function words2(g,s,e,d){
   const L=LOOK[S.look],k=Math.min(1,e/.18);
   if(s.title)text(g,s.title,{...L.t,size:s.title.replace(/\|/g,'').length>26?88:112,y:470,max:900,alpha:k*Math.min(1,(d-e)/.12),scale:1.25-.25*k});
   const t=s.sub||s.line;
-  if(t&&e>LEAD-.05){const a=groups(t),n=a.map(x=>x.length+3),N=n.reduce((x,y)=>x+y,0),V=alen(s)||d-LEAD-.3;let q=Math.min(.999,(e-LEAD)/V)*N,i=0;while(i<a.length-1&&q>=n[i])q-=n[i++];text(g,a[i],{size:66,...L.s,y:s.cta?1290:1370,max:880})}
+  if(t&&e>LEAD-.05){const{a,b}=moc(s),g2=groups(t),q=Math.min(.999,(e-LEAD)/(alen(s)||d-LEAD-.3));let w=-1;while(w+1<b.length&&b[w+1]<=q)w++;
+    let i=0,r=w;while(i<a.length-1&&r>=a[i].length)r-=a[i++].length;if(w<0)r=-1;
+    text(g,g2[i],{size:66,...L.s,y:s.cta?1290:1370,max:880,cur:S.chay=='tu'?r:-1})}
   if(s.cta){const z=1+.03*Math.sin(e*7);text(g,s.cta,{size:62,y:1470,max:800,fill:'#fff',hl:'#fff',box:'#d9341a',alpha:k,scale:z})}
 }
 function scene(g,x,e,hasText=true){picture(g,x.s,Math.min(1,Math.max(0,e/x.d)));if(hasText)words2(g,x.s,e,x.d)}
@@ -189,7 +201,7 @@ async function put(kind,blob,key=uid()){ // đọc trước, lưu sau, để fil
 async function picImg(blob){const b=await createImageBitmap(blob),k=Math.min(1,2160/Math.max(b.width,b.height));if(k==1)return b;const c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);return c}
 
 /* ---------- giao diện ---------- */
-const PROD=['name','price','sizes','points','tpl','mauv','music','vol','look','tag','voice','res'],VN={t:[['Miền Bắc',[['ngoc_huyen','Ngọc Huyền (nữ)'],['mai_anh','Mai Anh (nữ)'],['truc_ly','Trúc Ly (nữ)'],['ngoc_linh','Ngọc Linh (nữ)'],['doan_trang','Đoan Trang (nữ)'],['quynh_anh','Quỳnh Anh (nữ)'],['hai_dang','Hải Đăng (nam)'],['thien_minh','Thiện Minh (nam)'],['adam_bua','Adam bựa (nam)'],['minh_duc','Minh Đức (nam)'],['pham_tuyen','Phạm Tuyên (nam)'],['xuan_vinh','Xuân Vĩnh (nam)'],['thanh_binh','Thanh Bình (nam)'],['quoc_tuan','Quốc Tuấn (nam)'],['thien_tam_duc','Thiền Tâm Đức (nam)']]],['Miền Trung',[['ngoc_tran','Ngọc Trân (nữ)'],['quang_son','Quang Sơn (nam)']]],['Miền Nam',[['thuy_dung','Thùy Dung (nữ)'],['my_duyen','Mỹ Duyên (nữ)'],['thuc_doan','Thục Đoan (nữ)'],['kim_thanh','Kim Thanh (nữ)'],['thai_son','Thái Sơn (nam)'],['minh_triet','Minh Triết (nam)'],['duc_tri','Đức Trí (nam)']]]]},SC=['line','sub','title','cta','motion','trans','fit','dur','from'];
+const PROD=['name','price','sizes','points','tpl','mauv','music','vol','look','chay','tag','voice','res'],VN={t:[['Miền Bắc',[['ngoc_huyen','Ngọc Huyền (nữ)'],['mai_anh','Mai Anh (nữ)'],['truc_ly','Trúc Ly (nữ)'],['ngoc_linh','Ngọc Linh (nữ)'],['doan_trang','Đoan Trang (nữ)'],['quynh_anh','Quỳnh Anh (nữ)'],['hai_dang','Hải Đăng (nam)'],['thien_minh','Thiện Minh (nam)'],['adam_bua','Adam bựa (nam)'],['minh_duc','Minh Đức (nam)'],['pham_tuyen','Phạm Tuyên (nam)'],['xuan_vinh','Xuân Vĩnh (nam)'],['thanh_binh','Thanh Bình (nam)'],['quoc_tuan','Quốc Tuấn (nam)'],['thien_tam_duc','Thiền Tâm Đức (nam)']]],['Miền Trung',[['ngoc_tran','Ngọc Trân (nữ)'],['quang_son','Quang Sơn (nam)']]],['Miền Nam',[['thuy_dung','Thùy Dung (nữ)'],['my_duyen','Mỹ Duyên (nữ)'],['thuc_doan','Thục Đoan (nữ)'],['kim_thanh','Kim Thanh (nữ)'],['thai_son','Thái Sơn (nam)'],['minh_triet','Minh Triết (nam)'],['duc_tri','Đức Trí (nam)']]]]},SC=['line','sub','title','cta','motion','trans','fit','dur','from'];
 let snapT=0;
 function mark(force){const n=Date.now();if(force||n-snapT>1200){undo.push(JSON.stringify(S));if(undo.length>60)undo.shift();$('undo').disabled=false}snapT=force?0:n}
 function strip(){

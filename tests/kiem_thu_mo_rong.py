@@ -162,6 +162,43 @@ async def thu_tu_dien(c):
     dung(not t.loi, f"từ điển: không có lỗi JavaScript {t.loi or ''}")
 
 
+# Quét cảnh 1 theo thanh tua, ghi lại cụm phụ đề và từ đang được tô (màu hl của kiểu chữ "Trắng đổ bóng")
+QUET = """async () => {
+  const P = CanvasRenderingContext2D.prototype, goc = P.fillText, kq = []; let ve = [];
+  P.fillText = function (t, ...r) { ve.push([t, this.fillStyle]); return goc.call(this, t, ...r); };
+  const sk = document.getElementById('seek');
+  for (let v = 0; v <= 1000; v += 4) {
+    ve = []; sk.value = v; sk.dispatchEvent(new Event('input'));
+    if (!document.getElementById('which').textContent.startsWith('Cảnh 1/')) break;
+    const cu = ve.filter(([t]) => t != 'VIDEO MẪU');
+    kq.push([cu.map(x => x[0]).join(' '), cu.filter(x => x[1] == '#ffc2b3').map(x => x[0]).join(' ')]);
+  }
+  P.fillText = goc; return kq; }"""
+
+
+async def thu_phu_de(c):
+    """Phụ đề tô từng từ: chạy đúng thứ tự, chờ hết phần lời không có trong phụ đề, tắt được."""
+    t = await mo(c)
+    await t.uncheck("#auto"); await t.select_option("#look", "clean")
+    await t.fill("#line", "Điều thứ nhất: vải mát mịn, thấm hút mồ hôi tốt.")
+    await t.fill("#sub", "vải mát mịn, thấm hút mồ hôi tốt"); await t.fill("#title", ""); await t.fill("#cta", "")
+    if await t.is_enabled("#vdel"): await t.click("#vdel")
+    await t.fill("#dur", "8")
+    kq = await t.evaluate(QUET)
+    to = [x[1] for x in kq]
+    thu_tu = [w for i, w in enumerate(to) if w and (i == 0 or w != to[i - 1])]
+    dung(thu_tu == "vải mát mịn, thấm hút mồ hôi tốt".split(), f"phụ đề: tô lần lượt từng từ ({thu_tu})")
+    dau = next(i for i, w in enumerate(to) if w)
+    dung(dau > 3 and all(not w for w in to[:dau]), f"phụ đề: chưa tô khi còn đọc 'Điều thứ nhất' (từ đầu ở bước {dau})")
+    dung(all(len(w.split()) <= 1 for w in to), "phụ đề: mỗi lúc chỉ tô một từ")
+    await t.select_option("#chay", "cum")
+    kq2 = await t.evaluate(QUET)
+    dung(kq2 and not any(x[1] for x in kq2) and any(x[0] for x in kq2), "phụ đề: chọn hiện từng cụm thì không tô từ")
+    await t.wait_for_timeout(700); await t.reload(); await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
+    dung(await t.input_value("#chay") == "cum", "phụ đề: nhớ lựa chọn sau khi tải lại")
+    dung(not t.loi, f"phụ đề: không có lỗi JavaScript {t.loi or ''}")
+
+
 async def thu_theo_doi(c):
     t = await mo(c)
     dong = ["Tên,Ngày đăng,Kiểu mở đầu,Giọng,Độ dài,View,Click,Đơn,Hoa hồng"]
@@ -218,7 +255,7 @@ async def chay():
             if "vieneu" in sys.argv:
                 return await thu_vieneu(p, sys.argv[2] if len(sys.argv) > 2 else d)
             b = await p.chromium.launch(channel="chrome")
-            await asyncio.gather(thu_clip(await b.new_context(viewport=KHUNG), Path(d)), thu_mau(await b.new_context(viewport=KHUNG)), thu_theo_doi(await b.new_context(viewport=KHUNG)), thu_trang_thai(await b.new_context(viewport=KHUNG)), thu_tu_dien(await b.new_context(viewport=KHUNG)))
+            await asyncio.gather(thu_clip(await b.new_context(viewport=KHUNG), Path(d)), thu_mau(await b.new_context(viewport=KHUNG)), thu_theo_doi(await b.new_context(viewport=KHUNG)), thu_trang_thai(await b.new_context(viewport=KHUNG)), thu_tu_dien(await b.new_context(viewport=KHUNG)), thu_phu_de(await b.new_context(viewport=KHUNG)))
             await b.close()
 
 
