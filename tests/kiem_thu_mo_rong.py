@@ -155,7 +155,7 @@ async def thu_tu_dien(c):
     dung(await t.input_value("#line") == "Áo cao 170cm, bắt sóng 5G rất nhanh", "từ điển: lời và phụ đề giữ nguyên")
     await t.click("#play"); await t.wait_for_function("window.daDoc.length && document.getElementById('vstate').textContent.startsWith('Đã có giọng')", timeout=30000)
     dung("Áo cao 170xen ti mét, bắt sóng năm gờ rất nhanh" in await t.evaluate("daDoc"), "từ điển: giọng nhận câu đã sửa")
-    await t.wait_for_timeout(700); await t.reload()
+    await cho_luu(t, "tudien", lambda x: isinstance(x, str) and "5g" in x); await cho_luu(t, "state", lambda x: x and any("năm gờ" in (c.get("vdoc") or "") for c in x["scenes"])); await t.reload()
     await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
     dung("5g = năm gờ" in await t.input_value("#tudien"), "từ điển: còn sau khi tải lại trang")
     dung(await t.inner_text("#vstate") != "" and "đã đổi" not in await t.inner_text("#vstate"), "từ điển: tải lại không bắt đọc lại")
@@ -174,6 +174,16 @@ QUET = """async () => {
     kq.push([cu.map(x => x[0]).join(' '), cu.filter(x => x[1] == '#ffc2b3').map(x => x[0]).join(' ')]);
   }
   P.fillText = goc; return kq; }"""
+
+
+DA_LUU = """k => new Promise(r => { const q = indexedDB.open('xuong-video'); q.onsuccess = () => { const g = q.result.transaction('k').objectStore('k').get(k); g.onsuccess = () => r(g.result ?? null); g.onerror = () => r(null); }; q.onerror = () => r(null); })"""
+
+
+async def cho_luu(t, khoa, dk):  # chờ trang ghi xong vào IndexedDB rồi mới tải lại, thay cho chờ cố định
+    for _ in range(100):
+        if dk(await t.evaluate(DA_LUU, khoa)): return
+        await t.wait_for_timeout(100)
+    raise AssertionError(f"chưa lưu {khoa} sau 10 giây")
 
 
 async def thu_phu_de(c):
@@ -206,7 +216,7 @@ async def thu_phu_de(c):
     await t.select_option("#chay", "cum")
     kq2 = await t.evaluate(QUET)
     dung(kq2 and not any(x[1] for x in kq2) and any(x[0] for x in kq2), "phụ đề: chọn hiện từng cụm thì không tô từ")
-    await t.wait_for_timeout(700); await t.reload(); await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
+    await cho_luu(t, "state", lambda x: x and x.get("chay") == "cum"); await t.reload(); await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
     dung(await t.input_value("#chay") == "cum", "phụ đề: nhớ lựa chọn sau khi tải lại")
     dung(not t.loi, f"phụ đề: không có lỗi JavaScript {t.loi or ''}")
 
