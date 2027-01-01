@@ -201,6 +201,7 @@ function form(){
   const s=S.scenes[cur];$('which').textContent=`Cảnh ${cur+1}/${S.scenes.length}`;for(const k of SC)if(document.activeElement!=$(k))$(k).value=s[k];$('ofrom').hidden=!laClip(imgs.get(s.img));$('boclip').hidden=!S.clip;
   $('left').disabled=!cur;$('right').disabled=cur==S.scenes.length-1;$('del').disabled=S.scenes.length<2;$('vdel').disabled=!s.voice;
   $('vstate').textContent=!s.voice?(S.auto&&!s.mute&&s.line.trim()?'Cảnh này sẽ có giọng khi bấm Phát.':'Cảnh này không có giọng đọc.'):stale(s)?(S.auto?'Lời hoặc giọng đã đổi, sẽ tự đọc lại khi bấm Phát.':'Lời hoặc giọng đã đổi, hãy bấm Đọc lại mọi cảnh.'):`Đã có giọng đọc, ${alen(s).toFixed(1)} giây.`;
+  const d=doc(s.line);$('tdxem').textContent=d!=s.line?'Cảnh này sẽ đọc là: '+d:'';
 }
 const BAD=/(^|[^\p{L}])(tốt nhất|đẹp nhất|rẻ nhất|số 1|số một|duy nhất|100%|cam kết|chính hãng|không nhăn|không phai)(?![\p{L}])/iu;
 function all(){
@@ -255,7 +256,13 @@ $('rec').onclick=async()=>{
     r.start();$('rec').textContent='Dừng thu';$('vstate').textContent='Đang thu, hãy đọc lời của cảnh này.'}
   catch{recorder=null;$('vstate').textContent='Không mở được micro. Hãy cho phép micro, hoặc tải file giọng lên.'}};
 const local=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-const stale=s=>s.vsrc=='ai'&&(s.vtext!=s.line||s.vby!=S.voice),need=s=>!s.mute&&s.line.trim()&&(!s.voice||stale(s));
+/* ---------- từ điển sửa cách đọc: mỗi dòng "viết = đọc", dùng chung cho mọi dự án ---------- */
+let TD={chu:'',re:null,map:new Map()};
+const hieuTD=chu=>{const m=new Map();for(const d of chu.split('\n')){const i=d.indexOf('=');if(i<1)continue;const a=d.slice(0,i).trim(),b=d.slice(i+1).trim();if(a&&b)m.set(a.toLowerCase(),b)}
+  const ks=[...m.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  TD={chu,map:m,re:ks.length?new RegExp(`(?<!\\p{L})(${ks.join('|')})(?!\\p{L})`,'giu'):null}};
+const doc=t=>TD.re?t.replace(TD.re,x=>TD.map.get(x.toLowerCase())??x):t; // thay cả câu một lượt, không thay chồng lên nhau
+const stale=s=>s.vsrc=='ai'&&(s.vtext!=s.line||s.vby!=S.voice||(s.vdoc??s.line)!=doc(s.line)),need=s=>!s.mute&&s.line.trim()&&(!s.voice||stale(s));
 const grp=(name,list)=>{const g=document.createElement('optgroup');g.label=name;g.append(...list.map(([v,t])=>new Option(t,v)));return g};
 $('voice').append(...VN.t.map(([n,l])=>grp('Giọng nhẹ, '+n.replace('Miền','miền'),l.map(([v,t])=>['t:'+v,t]))));
 const TEN_W=['Ngọc Huyền','Mai Anh','Trúc Ly','Ngọc Linh','Đoan Trang','Quỳnh Anh','Hải Đăng','Thiện Minh','Adam bựa','Minh Đức','Phạm Tuyên','Xuân Vĩnh','Thanh Bình','Quốc Tuấn','Thiền Tâm Đức','Ngọc Trân','Quang Sơn','Thùy Dung','Mỹ Duyên','Thục Đoan','Kim Thanh','Thái Sơn','Minh Triết','Đức Trí','Adam'];
@@ -276,6 +283,7 @@ const tiny=()=>tinyP||=(async()=>{ // VietTiny-TTS chạy ngay trong trang, mode
   return{T,m:await T.VietTiny.load(ort,{base,g2p:await G.loadG2P(base+'lexicon.txt',ort,base+'letters.onnx')})};
 })().catch(e=>{tinyP=null;throw e});
 async function say(text,v){
+  text=doc(text);
   if(v.startsWith('t:')){const{T,m}=await tiny(),a=await m.synthesize(text,v.slice(2));if(a.length<2400)throw Error('không đọc được câu này');return T.wav(a)}
   if(v.startsWith('w:')){const{M,t}=await vnWeb(),r=await t.synthesize(text,{voice:v.slice(2)});if(r.audio.length<2400)throw Error('không đọc được câu này');return M.toWav(r.audio,r.sampleRate)}
   const r=await fetch('api/doc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:v.slice(2)})});
@@ -285,10 +293,11 @@ const BTN=['speak','try','export','gen','play'],lock=(b,m)=>{busy=b;for(const i 
 async function speakAll(force,bao=()=>{}){ // tạo giọng cho cảnh còn thiếu, hoặc mọi cảnh nếu force
   const v=S.voice,jobs=S.scenes.filter(s=>force?s.line.trim()&&!s.mute:need(s)).map(s=>[s.id,s.line]);if(!jobs.length)return;
   lock(true,'Đang chuẩn bị giọng đọc. Lần đầu cần tải model.');
-  try{for(let i=0;i<jobs.length;i++){$('vmsg').textContent=`Đang đọc cảnh ${i+1}/${jobs.length}.`;bao(i+1,jobs.length);await new Promise(r=>setTimeout(r));const k=await put('aud',await say(jobs[i][1],v)),s=S.scenes.find(x=>x.id==jobs[i][0]);if(s)Object.assign(s,{voice:k,vtext:jobs[i][1],vsrc:'ai',vby:v})}
+  try{for(let i=0;i<jobs.length;i++){$('vmsg').textContent=`Đang đọc cảnh ${i+1}/${jobs.length}.`;bao(i+1,jobs.length);await new Promise(r=>setTimeout(r));const k=await put('aud',await say(jobs[i][1],v)),s=S.scenes.find(x=>x.id==jobs[i][0]);if(s)Object.assign(s,{voice:k,vtext:jobs[i][1],vdoc:doc(jobs[i][1]),vsrc:'ai',vby:v})}
     lock(false,'Đã có giọng cho mọi cảnh.')}
   catch(e){lock(false,'Chưa tạo được giọng: '+e.message);throw e}finally{all()}
 }
+let tdT;$('tudien').oninput=e=>{hieuTD(e.target.value);clearTimeout(tdT);tdT=setTimeout(()=>idb('readwrite',o=>o.put(TD.chu,'tudien')),400);all()};
 $('auto').onchange=e=>{S.auto=e.target.checked;all()};
 $('try').onclick=async()=>{pause();const v=S.voice,c=ac();c.resume();lock(true,'Đang tạo giọng.');try{const b=await c.decodeAudioData(await(await say(S.scenes[cur].line.trim()||'Xin chào, mình là giọng đọc tiếng Việt.',v)).arrayBuffer()),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start();lock(false,'Đang phát thử.')}catch(e){lock(false,'Chưa tạo được giọng: '+e.message)}};
 $('speak').onclick=()=>{pause();mark(1);speakAll(true).catch(()=>{})};
@@ -329,7 +338,7 @@ async function dungMot(p,files,clip,bao){ // dựng một video hàng loạt: t�
     for(const f of files){const k=uid();try{imgs.set(k,await picImg(f))}catch{throw Error(`không đọc được ảnh ${f.name}, hãy dùng JPG hoặc PNG`)}ks.push(k);S.pics.push(k)}
     if(clip){const k=uid();ks.push(k);try{imgs.set(k,await moClip(clip))}catch{throw Error(`không đọc được clip ${clip.name}, hãy dùng MP4 (H.264)`)}S.clip=k;S.clipGiay=+Math.min(8,imgs.get(k).duration).toFixed(1)}
     S.scenes=kichBan(S,S.pics);
-    if(S.auto)for(const[i,s]of S.scenes.entries()){if(stopFlag)throw Error('stop');bao(`(giọng ${i+1}/${S.scenes.length})`);await nghi();const k=uid(),b=await say(s.line,S.voice);auds.set(k,await new OfflineAudioContext(1,1,RATE).decodeAudioData(await b.arrayBuffer()));ks.push(k);Object.assign(s,{voice:k,vtext:s.line,vsrc:'ai',vby:S.voice})}
+    if(S.auto)for(const[i,s]of S.scenes.entries()){if(stopFlag)throw Error('stop');bao(`(giọng ${i+1}/${S.scenes.length})`);await nghi();const k=uid(),b=await say(s.line,S.voice);auds.set(k,await new OfflineAudioContext(1,1,RATE).decodeAudioData(await b.arrayBuffer()));ks.push(k);Object.assign(s,{voice:k,vtext:s.line,vdoc:doc(s.line),vsrc:'ai',vby:S.voice})}
     return{...await render(x=>bao(Math.round(x*100)+'%')),thongTin:thongTin()};
   }finally{S=cu;for(const k of ks){imgs.get(k)?.close?.();imgs.delete(k);blurs.delete(k);auds.delete(k)}mixKey='';mixBuf=null}
 }
@@ -362,6 +371,7 @@ async function sampleVoice(){ // giọng thu sẵn cho kịch bản mẫu
 }
 S=first();T=.9;all();
 (async()=>{
+  const tu=await idb('readonly',o=>o.get('tudien'));if(typeof tu=='string'){hieuTD(tu);$('tudien').value=tu}
   const old=good(await idb('readonly',o=>o.get('state')));
   if(old){const ks=new Set([...old.pics,old.mkey,old.clip,...old.scenes.flatMap(s=>[s.img,s.voice])]);
     for(const k of ks){if(!k||k.startsWith('mau-'))continue;const x=await idb('readonly',o=>o.get('b-'+k));if(x)try{await nap(x.kind,x.blob,k);blobs.set(k,x)}catch{}}

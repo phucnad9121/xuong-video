@@ -92,7 +92,8 @@ nav.row{gap:20px;font-weight:600}nav a{padding:8px 0}
 <div class="row"><label style="flex:1 1 200px">Giọng<select id="voice"></select></label><button id="try" style="align-self:end">Nghe thử</button><button id="speak" class="go" style="align-self:end">Đọc lại mọi cảnh</button></div>
 <label class="chk"><input id="auto" type="checkbox" checked>Tự tạo giọng khi phát hoặc xuất video</label>
 <p class="note" id="vnote">Giọng máy, chạy ngay trong trình duyệt. Mặc định là VieNeu, lần đầu tải 272 MB rồi giữ lại. Muốn nhanh thì chọn giọng nhẹ <a href="https://github.com/quzanh1130/VietTiny-TTS">VietTiny-TTS</a>, bản nhẹ học từ giọng <a href="https://github.com/pnnbao97/VieNeu-TTS">VieNeu-TTS</a>. Lời bạn gõ không bị gửi đi đâu.</p>
-<p class="note" id="vmsg" role="status"></p></section>
+<p class="note" id="vmsg" role="status"></p>
+<details><summary>Sửa cách đọc</summary><label>Mỗi dòng một từ: cách viết = cách đọc. Chỉ đổi lời đọc, phụ đề giữ nguyên. Dùng chung cho mọi dự án.<textarea id="tudien" rows="4" spellcheck="false" placeholder="5G = năm gờ&#10;iPhone = ai phôn&#10;cm = xen ti mét"></textarea></label><p class="note" id="tdxem"></p></details></section>
 <section class="part"><h2>Nhạc và chữ</h2><div class="two">
 <label>Nhạc nền<select id="music"><option value="bright">Tươi vui (tự tạo)</option><option value="soft">Nhẹ nhàng (tự tạo)</option><option value="beat">Có nhịp (tự tạo)</option><option value="file">File nhạc của tôi</option><option value="off">Không nhạc</option></select></label>
 <label>Âm lượng nhạc<input id="vol" type="range" min="0" max="100"></label>

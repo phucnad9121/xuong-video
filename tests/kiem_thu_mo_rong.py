@@ -109,7 +109,7 @@ export const supportIssue = () => null;
 export class VieneuTTS {
   constructor(o) { this.o = o; }
   async load() { for (const loaded of [50, 100]) { this.o.onProgress({ loaded, total: 100 }); await cho(150); } }
-  async synthesize() { await cho(150); return { audio: Float32Array.from({ length: 48000 }, (_, i) => Math.sin(i * .03) * .3), sampleRate: 48000 }; }
+  async synthesize(t) { (window.daDoc ||= []).push(t); await cho(150); return { audio: Float32Array.from({ length: 48000 }, (_, i) => Math.sin(i * .03) * .3), sampleRate: 48000 }; }
   dispose() {}
 }
 export function toWav(a, sr) {
@@ -138,6 +138,28 @@ async def thu_trang_thai(c):
     tai, doc = next(i for i, x in enumerate(nk) if "VieNeu 100%" in x), next((i for i, x in enumerate(nk) if x == "Đang tạo giọng đọc, cảnh 2/5."), -1)
     dung(doc > tai and not any("Đang tải" in x for x in nk[doc:]) and nk[-1].startswith("Xong"), "xuất bằng VieNeu: dòng trạng thái chuyển từ tải sang đọc từng cảnh")
     dung(not t.loi, f"trạng thái: không có lỗi JavaScript {t.loi or ''}")
+
+
+async def thu_tu_dien(c):
+    """Từ điển sửa cách đọc: đổi lời gửi cho giọng, giữ phụ đề, tự đọc lại, còn sau khi tải lại trang."""
+    t = await mo(c)
+    await t.route("**/vieneu/index.js", lambda r: r.fulfill(content_type="text/javascript", body=VIENEU_GIA))
+    await t.select_option("#voice", "w:Mai Anh")
+    await t.fill("#line", "Áo cao 170cm, bắt sóng 5G rất nhanh")
+    await t.click("#speak"); await t.wait_for_function("document.getElementById('vmsg').textContent.startsWith('Đã có giọng')", timeout=30000)
+    await t.evaluate("daDoc.length=0")
+    await t.click("details summary"); await t.fill("#tudien", "5g = năm gờ\ncm=xen ti mét\nkhông có dấu bằng")
+    xem = await t.inner_text("#tdxem")
+    dung(xem == "Cảnh này sẽ đọc là: Áo cao 170xen ti mét, bắt sóng năm gờ rất nhanh", f"từ điển: xem trước câu đọc ({xem})")
+    dung("đã đổi" in await t.inner_text("#vstate"), "từ điển: đổi từ điển thì cảnh cần đọc lại")
+    dung(await t.input_value("#line") == "Áo cao 170cm, bắt sóng 5G rất nhanh", "từ điển: lời và phụ đề giữ nguyên")
+    await t.click("#play"); await t.wait_for_function("window.daDoc.length && document.getElementById('vstate').textContent.startsWith('Đã có giọng')", timeout=30000)
+    dung("Áo cao 170xen ti mét, bắt sóng năm gờ rất nhanh" in await t.evaluate("daDoc"), "từ điển: giọng nhận câu đã sửa")
+    await t.wait_for_timeout(700); await t.reload()
+    await t.wait_for_function("document.getElementById('lodem').textContent", timeout=20000)
+    dung("5g = năm gờ" in await t.input_value("#tudien"), "từ điển: còn sau khi tải lại trang")
+    dung(await t.inner_text("#vstate") != "" and "đã đổi" not in await t.inner_text("#vstate"), "từ điển: tải lại không bắt đọc lại")
+    dung(not t.loi, f"từ điển: không có lỗi JavaScript {t.loi or ''}")
 
 
 async def thu_theo_doi(c):
@@ -196,7 +218,7 @@ async def chay():
             if "vieneu" in sys.argv:
                 return await thu_vieneu(p, sys.argv[2] if len(sys.argv) > 2 else d)
             b = await p.chromium.launch(channel="chrome")
-            await asyncio.gather(thu_clip(await b.new_context(viewport=KHUNG), Path(d)), thu_mau(await b.new_context(viewport=KHUNG)), thu_theo_doi(await b.new_context(viewport=KHUNG)), thu_trang_thai(await b.new_context(viewport=KHUNG)))
+            await asyncio.gather(thu_clip(await b.new_context(viewport=KHUNG), Path(d)), thu_mau(await b.new_context(viewport=KHUNG)), thu_theo_doi(await b.new_context(viewport=KHUNG)), thu_trang_thai(await b.new_context(viewport=KHUNG)), thu_tu_dien(await b.new_context(viewport=KHUNG)))
             await b.close()
 
 
